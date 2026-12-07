@@ -11,7 +11,7 @@ export function validateAddress(address) {
   try { url = new URL(address); } catch { throw Error('Enter a WebSocket address such as ws://192.168.1.50:81/.'); }
   if (!['ws:', 'wss:'].includes(url.protocol) || url.username || url.password || url.hash || url.search || address.length > 250) throw Error('Use a plain ws:// or wss:// controller address without credentials or query parameters.');
   const host = url.hostname.toLowerCase();
-  if (!(/^(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(host) || /^[a-z0-9-]+\.local$/.test(host))) throw Error('Use a private LAN IP address or a .local hostname.');
+  if (!(/^(?:10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+)$/.test(host) || /^[a-z0-9-]+\.local$/.test(host) || ['127.0.0.1','localhost'].includes(host))) throw Error('Use a private LAN IP address, localhost or a .local hostname.');
   return url.href;
 }
 export async function connectWire(address, receive, fault) {
@@ -20,7 +20,7 @@ export async function connectWire(address, receive, fault) {
   socket.addEventListener('message', event => {
     const text = typeof event.data === 'string' ? event.data : new TextDecoder().decode(event.data);
     // ESP3D WebUI control frames are not part of the newline-delimited G-code stream.
-    if (/^(CURRENT_ID|ACTIVE_ID|PING):/.test(text)) return;
+    if (/^(CURRENT_ID|ACTIVE_ID|currentID|activeID|PING):/.test(text)) return;
     receive(text);
   });
   socket.addEventListener('close', () => fault(Error('Wi-Fi connection closed. Use the physical stop if motion continues.')));

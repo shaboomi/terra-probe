@@ -1,0 +1,64 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern=postcondition: tests/*.test.mjs
+# defect: src/mesh.mjs:55 edit: Reverse canonical export ordering.
+# exit: 1
+# digest: fa708d0f0afbfddb
+FAIL  postcondition. a planted defect made the check fail at src/mesh.mjs:55: edit: Reverse canonical export ordering. (exit 1)
+✔ postcondition: failed final retract leaves all samples labelled partial (518.1485ms)
+✖ postcondition: exports preserve raw Z, canonical order, delta and provenance (3.9752ms)
+✔ tests\protocol.test.mjs (91.6774ms)
+✔ tests\server.test.mjs (119.2433ms)
+✔ tests\websocket.test.mjs (114.1711ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 614.9977
+
+✖ failing tests:
+
+test at tests\mesh.test.mjs:21:1
+✖ postcondition: exports preserve raw Z, canonical order, delta and provenance (3.9752ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+  +     1,
+  +     1
+  +   ],
+  +   [
+        0,
+  +     1
+  -     0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+  +     0
+  -     1
+      ],
+  -   [
+  -     1,
+  -     1
+  -   ]
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/tests/mesh.test.mjs:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 1, 1 ], [ 0, 1 ], [ 1, 0 ], [ 0, 0 ] ],
+    expected: [ [ 0, 0 ], [ 1, 0 ], [ 0, 1 ], [ 1, 1 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

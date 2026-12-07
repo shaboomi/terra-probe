@@ -48,7 +48,7 @@ export function makeMesh(settings, samples, { source, safeZ, complete = false, c
   const checked = [];
   for (const p of samples) {
     const t = targets.find(t => t.ix === p.ix && t.iy === p.iy);
-    if (!t || !p.machine || p.machine.length !== 3 || p.z !== p.machine[2] || Math.abs(p.x - t.x) > 1e-6 || Math.abs(p.y - t.y) > 1e-6) throw Error('Invalid sample location.');
+    if (!t || ![p.x,p.y,p.z].every(Number.isFinite) || !Array.isArray(p.machine) || p.machine.length !== 3 || p.z !== p.machine[2] || Math.abs(p.x - t.x) > 1e-6 || Math.abs(p.y - t.y) > 1e-6) throw Error('Invalid sample location.');
     checked.push(acceptSample(t, { x: p.machine[0], y: p.machine[1], z: p.machine[2], success: true }, safeZ, s.depth, checked));
   }
   if (complete && checked.length !== s.nx * s.ny) throw Error('A complete mesh requires every point.');

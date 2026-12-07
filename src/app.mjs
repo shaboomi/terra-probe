@@ -24,8 +24,9 @@ $('demo').onclick = () => action(async () => { await api('connect', { source: 'd
 $('disconnect').onclick = () => action(() => api('disconnect'));
 $('checkSwitch').onclick = () => action(() => api('check-switch'));
 $('home').onclick = () => action(() => api('home', { safeConfirmed: $('safe').checked }));
-$('start').onclick = () => action(async () => { const s = settings(); localView = false; mesh = null; selected = null; await api('run', { settings: s }); });
+$('start').onclick = () => action(async () => { const s = settings(); localView = false; mesh = null; selected = null; document.querySelector('.map-panel').scrollIntoView({block:'start',behavior:'instant'}); await api('run', { settings: s }); });
 $('stop').onclick = async () => { try { await api('stop'); await refresh(); } catch(e) { message(e); } };
+$('headerStop').onclick = () => $('stop').click();
 $('safe').onchange = render;
 $('showValues').onchange = draw;
 for (const key of Object.keys(DEFAULTS)) $(key).addEventListener('input', render);
@@ -48,6 +49,9 @@ async function refresh() {
 }
 function render() {
   const running = ['probing', 'homing'].includes(state.phase), connected = !['disconnected'].includes(state.phase), fault = state.phase === 'fault';
+  document.body.classList.toggle('motion-active', running);
+  $('headerStop').hidden = !running;
+  $('headerStop').textContent = state.source === 'demo' ? 'Demo: stop' : 'Stop / reset';
   let s; try { s = settings(); $('gridCount').textContent = `${s.nx * s.ny} points`; $('spacing').textContent = `${((s.xMax-s.xMin)/(s.nx-1)).toFixed(1)} × ${((s.yMax-s.yMin)/(s.ny-1)).toFixed(1)} mm spacing`; } catch { $('gridCount').textContent = 'Check grid settings'; $('spacing').textContent = 'Values outside limits'; }
   $('settings').disabled = running || pending;
   $('address').disabled = connected || pending;
@@ -56,6 +60,7 @@ function render() {
   $('disconnect').disabled = !connected || pending;
   $('checkSwitch').disabled = !connected || running || fault || state.switchStage === 3 || pending;
   $('home').disabled = !connected || running || fault || state.switchStage !== 3 || !$('safe').checked || pending;
+  $('home').textContent = state.homed ? 'X / Y homed ✓' : state.phase === 'homing' ? 'Homing X / Y…' : 'Home X / Y';
   $('safe').disabled = running;
   $('start').disabled = !state.homed || running || fault || !s || pending || !$('safe').checked;
   $('stop').disabled = !connected || fault;
@@ -76,7 +81,7 @@ function render() {
   $('extremes').textContent = zs.length ? `${low.toFixed(3)} / ${high.toFixed(3)}` : '— / — mm';
   $('low').textContent = zs.length ? low.toFixed(3) : '−'; $('high').textContent = zs.length ? high.toFixed(3) : '+';
   const names = { disconnected: 'Ready when you are', connected: 'Prepare the probe', homing: 'Homing X / Y', ready: 'Ready to measure', probing: 'Measuring the surface', complete: 'Mesh complete', fault: 'Stopped — setup required' };
-  $('phase').textContent = localView ? `Saved ${mesh.source} mesh · ${mesh.complete ? 'complete' : 'partial'}` : names[state.phase] || state.phase;
+  $('phase').textContent = localView ? `Saved ${mesh.source} mesh · ${mesh.complete ? 'complete' : 'partial'}` : `${state.source === 'demo' && connected ? 'Demo · ' : ''}${names[state.phase] || state.phase}`;
   $('status').textContent = localView ? 'Viewing a saved file. This does not move the plotter or restore homing.' : state.message;
   $('statusDot').className = `status-dot ${fault ? 'fault' : connected ? 'active' : ''}`;
   const progress = localView ? points.length / total : state.progress || 0;

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "src/mesh.mjs",
+    "find": "a.iy - b.iy || a.ix - b.ix",
+    "replace": "b.iy - a.iy || b.ix - a.ix",
+    "why": "Reverse canonical export ordering."
+  }
+]

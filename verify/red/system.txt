@@ -1,0 +1,46 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern=system: tests/*.test.mjs
+# defect: src/controller.mjs:51 edit: Send inch mode to a millimetre scan.
+# exit: 1
+# digest: 6600746626d57a39
+FAIL  system. a planted defect made the check fail at src/controller.mjs:51: edit: Send inch mode to a millimetre scan. (exit 1)
+✖ system: switch, homing, scan and export complete through the real protocol (689.1559ms)
+✔ tests\mesh.test.mjs (83.3468ms)
+✔ tests\protocol.test.mjs (81.8942ms)
+✔ system: HTTP API completes a demo and retains exported provenance (1278.0553ms)
+✔ system: native WebSocket bridge handles binary chunks, control messages, probing and disconnect (483.5794ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1420.3358
+
+✖ failing tests:
+
+test at tests\controller.test.mjs:13:1
+✖ system: switch, homing, scan and export complete through the real protocol (689.1559ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '$I\n',
+      '$CD\n',
+      '$HX\n',
+      '$HY\n',
+  +   'G20 G90 G94\n'
+  -   'G21 G90 G94\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<project>/tests/controller.test.mjs:15:54)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '$I\n', '$CD\n', '$HX\n', '$HY\n', 'G20 G90 G94\n' ],
+    expected: [ '$I\n', '$CD\n', '$HX\n', '$HY\n', 'G21 G90 G94\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,8 @@
+[
+  {
+    "file": "src/mesh.mjs",
+    "find": "j < s.nx;",
+    "replace": "j <= s.nx;",
+    "why": "Generate an extra column outside grid indices."
+  }
+]

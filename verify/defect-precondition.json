@@ -1,0 +1,8 @@
+[
+  {
+    "file": "src/mesh.mjs",
+    "find": "s.depth < 0.1",
+    "replace": "s.depth < 0",
+    "why": "Allow a zero-length search."
+  }
+]

@@ -1,0 +1,39 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern=invariant: tests/*.test.mjs
+# defect: src/mesh.mjs:39 edit: Allow a failed contact to enter the mesh.
+# exit: 1
+# digest: 63b3544639e190b7
+FAIL  invariant. a planted defect made the check fail at src/mesh.mjs:39: edit: Allow a failed contact to enter the mesh. (exit 1)
+✔ invariant: bad PRB coordinates stop before another move and create no sample (134.9576ms)
+✔ invariant: failed probe keeps earlier samples but never completes or advances (231.5401ms)
+✔ invariant: changed clearance or stuck probe prohibits lateral movement (224.1725ms)
+✖ invariant: failed, stale, duplicated or out-of-range contacts never enter a mesh (1.632ms)
+✔ invariant: lost, failed, malformed, duplicate PRB and controller resets invalidate the stream (2.0842ms)
+✔ tests\server.test.mjs (106.04ms)
+✔ tests\websocket.test.mjs (104.5749ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 686.1527
+
+✖ failing tests:
+
+test at tests\mesh.test.mjs:29:1
+✖ invariant: failed, stale, duplicated or out-of-range contacts never enter a mesh (1.632ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<project>/tests/mesh.test.mjs:32:92)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

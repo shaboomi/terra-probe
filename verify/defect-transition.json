@@ -1,0 +1,8 @@
+[
+  {
+    "file": "src/protocol.mjs",
+    "find": "this.send('\\x18');",
+    "replace": "this.send('?');",
+    "why": "Stop no longer sends reset."
+  }
+]

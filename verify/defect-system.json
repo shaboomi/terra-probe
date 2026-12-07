@@ -1,0 +1,8 @@
+[
+  {
+    "file": "src/controller.mjs",
+    "find": "this.p.command('G21 G90 G94')",
+    "replace": "this.p.command('G20 G90 G94')",
+    "why": "Send inch mode to a millimetre scan."
+  }
+]

@@ -1,0 +1,27 @@
+ts	id	event	commit	hash	note	result
+2026-12-07T23:43:31Z	state	add	7d2462d	cce5dc121eb34faf	Grid and measurement state are finite, bounded and unique; partial data stays partial.	unchecked
+2026-12-07T23:43:31Z	transition	add	7d2462d	cce5dc121eb34faf	Each scan point moves XY, probes down, retracts before advancing; stop rejects pending work.	unchecked
+2026-12-07T23:43:32Z	precondition	add	7d2462d	cce5dc121eb34faf	Only owned sessions with confirmed switch and safe clearance can home or probe; invalid files and settings are refused.	unchecked
+2026-12-07T23:43:32Z	postcondition	add	7d2462d	cce5dc121eb34faf	Complete output has the full canonical grid; failed final retract remains partial.	unchecked
+2026-12-07T23:43:32Z	invariant	add	7d2462d	cce5dc121eb34faf	Failed or mismatched contacts never become samples; faults prevent subsequent motion.	unchecked
+2026-12-07T23:43:33Z	liveness	add	7d2462d	cce5dc121eb34faf	Commands time out without retry; a responsive synthetic controller finishes finite grids.	unchecked
+2026-12-07T23:43:33Z	system	add	7d2462d	cce5dc121eb34faf	Real grid, protocol, controller and HTTP/WebSocket bridge compose into a complete, provenance-preserving finite scan.	unchecked
+2026-12-07T23:43:33Z	waived-src-app-mjs	waive	7d2462d		Presentation and API glue; all motion and interchange rules are enforced in covered modules. Browser flow and screenshot checks cover UI behaviour separately.	waived
+2026-12-07T23:43:34Z	waived-tools	waive	7d2462d		Development-only CLI adapters and evidence scripts, no product rules.	waived
+2026-12-07T23:43:34Z	waived-tests	waive	7d2462d		Executable checks of production functions, not additional production behaviour.	waived
+2026-12-07T23:43:34Z	waived-verify-setup-mjs	waive	7d2462d		One-time ledger registration script, not product logic.	waived
+2026-12-07T23:43:35Z	state	run	7d2462d	cce5dc121eb34faf	exit 0, 0.3 s	holds
+2026-12-07T23:43:35Z	transition	run	7d2462d	cce5dc121eb34faf	exit 0, 0.5 s	holds
+2026-12-07T23:43:36Z	precondition	run	7d2462d	cce5dc121eb34faf	exit 0, 0.5 s	holds
+2026-12-07T23:43:36Z	postcondition	run	7d2462d	cce5dc121eb34faf	exit 0, 1 s	holds
+2026-12-07T23:43:37Z	invariant	run	7d2462d	cce5dc121eb34faf	exit 0, 0.9 s	holds
+2026-12-07T23:43:38Z	liveness	run	7d2462d	cce5dc121eb34faf	exit 0, 2.6 s	holds
+2026-12-07T23:43:41Z	system	run	7d2462d	cce5dc121eb34faf	exit 0, 1.6 s	holds
+2026-12-07T23:45:09Z	state	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/state.txt	killed 1 of 1
+2026-12-07T23:45:11Z	transition	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/transition.txt	killed 1 of 1
+2026-12-07T23:45:13Z	precondition	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/precondition.txt	killed 1 of 1
+2026-12-07T23:45:15Z	postcondition	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/postcondition.txt	killed 1 of 1
+2026-12-07T23:45:18Z	invariant	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/invariant.txt	killed 1 of 1
+2026-12-07T23:45:24Z	liveness	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/liveness.txt	killed 1 of 1
+2026-12-07T23:45:28Z	system	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/system.txt	killed 1 of 1
+2026-12-07T23:47:08Z	waived-verify-seed-defects-mjs	waive	7d2462d		Test-only mutation driver; not production logic	waived

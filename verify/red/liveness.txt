@@ -1,0 +1,32 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern=liveness: tests/*.test.mjs
+# defect: src/controller.mjs:52 edit: A responsive controller no longer completes every requested point.
+# exit: 1
+# digest: f7cb9b787904dafe
+FAIL  liveness. a planted defect made the check fail at src/controller.mjs:52: edit: A responsive controller no longer completes every requested point. (exit 1)
+✖ liveness: responsive controller terminates a 7x5 scan with 35 confirmed contacts (2528.317ms)
+✔ liveness: disconnect settles an in-flight probe and blocks retries (92.1036ms)
+✔ tests\mesh.test.mjs (83.5324ms)
+✔ liveness: absent ack and absent fresh status expire without retry (48.2801ms)
+✔ liveness: missing browser heartbeat releases controller ownership (1274.4766ms)
+✔ tests\websocket.test.mjs (131.1822ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2717.4407
+
+✖ failing tests:
+
+test at tests\controller.test.mjs:46:1
+✖ liveness: responsive controller terminates a 7x5 scan with 35 confirmed contacts (2528.317ms)
+  Error: A complete mesh requires every point.
+      at makeMesh (file://<project>/src/mesh.mjs:54:57)
+      at file://<project>/src/controller.mjs:68:20
+      at async Controller.exclusive (file://<project>/src/controller.mjs:13:18)
+      at async TestContext.<anonymous> (file://<project>/tests/controller.test.mjs:47:60)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)

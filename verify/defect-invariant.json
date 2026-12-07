@@ -1,0 +1,8 @@
+[
+  {
+    "file": "src/mesh.mjs",
+    "find": "!report?.success ||",
+    "replace": "false ||",
+    "why": "Allow a failed contact to enter the mesh."
+  }
+]

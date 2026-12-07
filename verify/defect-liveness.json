@@ -1,0 +1,8 @@
+[
+  {
+    "file": "src/controller.mjs",
+    "find": "const targets = grid(s), samples = [];",
+    "replace": "const targets = grid(s).slice(1), samples = [];",
+    "why": "A responsive controller no longer completes every requested point."
+  }
+]

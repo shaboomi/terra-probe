@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: node --test --test-name-pattern=precondition: tests/*.test.mjs
+# defect: src/mesh.mjs:10 edit: Allow a zero-length search.
+# exit: 1
+# digest: ceb229c6b95716dc
+FAIL  precondition. a planted defect made the check fail at src/mesh.mjs:10: edit: Allow a zero-length search. (exit 1)
+✔ precondition: switch and safe-Z confirmation gate all homing and probing (61.3039ms)
+✔ precondition: mismatched switch or inch reporting refuses setup (65.569ms)
+✖ precondition: zero, negative, fraction, excessive and nonfinite inputs are refused (2.5888ms)
+✔ precondition: malformed files fail atomically (1.4559ms)
+✔ precondition: one command in flight; status remains independent of acknowledgements (1.7726ms)
+✔ precondition: only private controller endpoints are accepted (1.1927ms)
+✔ precondition: ownership, origins, named actions and static file allowlist (50.7631ms)
+✔ precondition: home and scan refusals reach the caller (118.6699ms)
+✔ tests\websocket.test.mjs (110.83ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 316.8506
+
+✖ failing tests:
+
+test at tests\mesh.test.mjs:16:1
+✖ precondition: zero, negative, fraction, excessive and nonfinite inputs are refused (2.5888ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<project>/tests/mesh.test.mjs:18:233)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
