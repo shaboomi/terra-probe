@@ -1,0 +1,88 @@
+# TerraPen Bed Mesh
+
+A local Windows web app for measuring an A2 TerraPen bed through a Jackpot3 running FluidNC. Connect over Wi-Fi, check the probe, home X/Y, measure a grid and download the results.
+
+## Launch
+
+Requires **Node.js 22.4 or newer**. No npm install or cloud service is needed.
+
+From this folder:
+
+```powershell
+node server.mjs
+```
+
+Open **http://127.0.0.1:4173** in Edge or Chrome. Keep the terminal and browser tab open, and keep Windows awake while measuring. Ctrl+C closes the local server. You can also double-click `Launch.cmd`.
+
+Tests: `npm test` (or `node --test tests/*.test.mjs`).
+
+## First use
+
+1. Put Windows and Jackpot3 on the same Wi-Fi network. Close other plotter senders and the FluidNC WebUI so they cannot send competing commands.
+2. Enter the controller's WebSocket address. Common FluidNC WebUI 2: `ws://fluidnc.local:81/` or `ws://192.168.1.50:81/`. Newer WebUI versions may use `ws://192.168.1.50/ws`. Use the endpoint your firmware exposes; the app does not probe ports or change firmware settings. FluidNC AP mode commonly uses `192.168.0.1`. Private IPv4 addresses and `.local` names are accepted.
+3. Wire and configure the probe as below. Use **Connect Wi-Fi**. The app reads `$I` and `$CD` to confirm FluidNC and millimetre reporting; these queries do not change settings.
+4. Follow the three switch checks: released, pressed, released. Physically operate the switch for each check. A mismatch invalidates the session; fix the wiring, disconnect, and reconnect.
+5. **Manually position Z at a known safe clearance**, above the highest bed point. Confirm the search distance fits the remaining downward travel. Z has no endstop, so the software cannot infer absolute mechanical travel or collision clearance. The saved fixture specifies 14 mm travel; that is the maximum search allowed, not a promise that 14 mm is available at the current position.
+6. Confirm clearance, then **Home X / Y**. The app sends `$HX`, waits for Idle, then `$HY`, waits for Idle, and records the current machine Z as clearance. It never homes Z, zeros axes, writes offsets, or unlocks an alarm.
+7. Choose X and Y measurement counts (2–31 each). The bed is 594 × 420 mm. The default grid is 5 mm inside each edge, shown in Area & motion limits; set 0–594 and 0–420 only after confirming the probe can safely reach those exact coordinates. Start with 2×2 and a conservative depth/feed to qualify your switch.
+8. Select **Measure bed** and stay beside the plotter. The app moves in a serpentine path, lowers Z using `G91 G38.2`, records successful machine-coordinate `[PRB:…:1]` reports, and retracts to the starting machine Z before every lateral move. The screen shows confirmed measurements as they arrive.
+9. Download JSON for an importer or CSV for inspection. **lineApart Studio and TerraForge importers are not included**; their contract and compensation rules are in [SPEC.md](SPEC.md).
+
+The connection changes motion modes to millimetres, absolute distance and units-per-minute feed (`G21 G90 G94`), then uses incremental distance only during each probe. It finishes in G90. It does not restore the previous modal state. Homing changes machine position. Work offsets remain unchanged; XY and retract moves use G53 machine coordinates.
+
+## Probe wiring: GPIO25
+
+The supplied TerraPen fixture uses **GPIO36 for X** and **GPIO34 for Y**. GPIO25 is unused in that fixture. Check the actual installed config for any GPIO25 assignment before changing it.
+
+With power off, wire a **normally-closed mechanical switch**: COM to the GPIO25 connector's **GND**, NC to its **signal**. Leave the voltage terminal unconnected. The Jackpot3 input has an external pull-up; the internal pull-up below is also supported on GPIO25. A closed NC switch grounds the input while released; opening it makes the probe active. This also makes an open wire read as active.
+
+Merge these values into the existing FluidNC config using its own interface; do not replace the axis config. `report_inches` is a top-level key, outside `probe`.
+
+```yaml
+probe:
+  pin: gpio.25:high:pu
+  toolsetter_pin: NO_PIN
+  check_mode_start: true
+  hard_stop: false
+  probe_hard_limit: false
+
+report_inches: false
+```
+
+For a normally-open switch, use COM + NO with `gpio.25:low:pu`. Restart FluidNC after saving and pass the three switch checks. `check_mode_start` concerns firmware dry-run mode; it does **not** replace the live switch check. Fit the switch so it triggers before the pen hits the bed, allowing for mechanical overtravel/deceleration. This app does not use a toolsetter input.
+
+Sources consulted December 8, 2026: [V1 Engineering Jackpot3 documentation](https://docs.v1e.com/electronics/jackpot3/), [FluidNC config dump](https://github.com/bdring/FluidNC/wiki/FluidNC-Config-File-Overview), [FluidNC probe source](https://github.com/bdring/FluidNC/blob/main/FluidNC/src/Probe.cpp), [report source](https://github.com/bdring/FluidNC/blob/main/FluidNC/src/Report.cpp), [WebSocket channel source](https://github.com/bdring/FluidNC/blob/main/FluidNC/src/WebUI/WSChannel.cpp). Firmware versions differ; the live handshake refuses unknown units instead of guessing.
+
+## Stops and interruptions
+
+**Stop / reset** sends FluidNC's real-time soft reset (Ctrl-X). Errors, alarms, missing probe reports, mismatched coordinates, timeout or connection loss invalidate the session and stop subsequent commands. There is no automatic retry or resume. Reconnect, repeat switch checks and home again.
+
+**A Wi-Fi stop is not an emergency stop.** A lost wireless link cannot deliver a reset. Keep the physical stop/power control reachable; use it if motion continues. At most one normal command is in flight, and each downward search has a finite distance, but neither property makes unattended probing safe. Closing the browser stops the session after the local server's ten-second heartbeat deadline; a frozen or killed local server cannot guarantee that stop.
+
+Partial results remain downloadable and are labelled `complete: false`. They cannot be used for compensation without filling the missing measurements in a new, coherent scan. The browser also stores the latest mesh locally; **Restore last local mesh** only views data, and never restores homing or resumes motion. Export a file for durable storage. A new scan replaces the displayed result.
+
+## Demo and display
+
+**Explore with demo measurements** runs the same protocol and scan code against a deterministic synthetic surface. Its switch checks simulate the requested switch action. Files contain `source: "demo"`, and the UI and filenames identify them as synthetic. They are never measurements of your machine.
+
+The heatmap keeps the A2 aspect ratio and bottom-left origin. Colours show Z relative to the first grid point; the range is max minus min, not an accuracy estimate. Filled regions use bilinear interpolation only between four measured corners. Dots are actual samples; unmeasured areas remain empty. Click a dot for exact values or open the measurement table. Dense grids omit on-map value labels to keep them readable.
+
+Daylight switches appearance. No external fonts, analytics or remote assets are loaded.
+
+## Limits and qualification
+
+This version is **software-tested with a simulated FluidNC controller**. No real TerraPen/Jackpot3 was moved during development, so switch mechanics, actual firmware endpoint, homing behaviour, repeatability and measurement accuracy need supervised qualification on your machine. See REPORT.md for actual test and review evidence.
+
+Use one operator and one sender. The app owns one local browser session; another tab cannot control it. The bridge binds only to loopback, validates Host/Origin, requires a session token, and exposes named operations rather than arbitrary G-code. There are no accounts, cloud sync or remote-control listeners. The device's own Wi-Fi security remains its responsibility.
+
+## Files
+
+- `server.mjs`: localhost API and Wi-Fi bridge.
+- `src/protocol.mjs`: line framing, command pairing and deadlines.
+- `src/controller.mjs`: switch checks, homing and scan state machine.
+- `src/mesh.mjs`: grid, sample validation and export schema.
+- `src/demo.mjs`: synthetic wire implementation.
+- `SPEC.md`: independently implementable importer contract.
+- `verify/ledger.tsv`: sampled property checks and fault evidence.
+
+Optional conveniences can be removed independently: local restore is in `src/app.mjs` (`terrapen.lastMesh.v1`); the daylight theme is `body.light` in `style.css` plus its button handler. Neither changes the probing engine or exported measurements.
