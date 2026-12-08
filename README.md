@@ -2,6 +2,8 @@
 
 A local Windows web app for measuring an A2 TerraPen bed through a Jackpot3 running FluidNC. Connect over Wi-Fi, check the probe, home X/Y, measure a grid and download the results.
 
+![TerraPen Bed Mesh showing a completed synthetic demo surface](review/preview.png)
+
 ## Launch
 
 Requires **Node.js 22.4 or newer**. No npm install or cloud service is needed.
@@ -76,6 +78,8 @@ This version is **software-tested with a simulated FluidNC controller**. No real
 Use one operator and one sender. The app owns one local browser session; another tab cannot control it. The bridge binds only to loopback, validates Host/Origin, requires a session token, and exposes named operations rather than arbitrary G-code. There are no accounts, cloud sync or remote-control listeners. The device's own Wi-Fi security remains its responsibility.
 
 ## Files
+
+Disconnect before opening or restoring saved measurements. Saved files never replace live motion settings. Connecting again requires fresh switch checks and homing.
 
 - `server.mjs`: localhost API and Wi-Fi bridge.
 - `src/protocol.mjs`: line framing, command pairing and deadlines.

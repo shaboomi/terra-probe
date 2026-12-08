@@ -2,7 +2,7 @@
 
 Date: December 8, 2026 (Pacific/Auckland).
 
-**Software workflow implemented and tested; physical TerraPen qualification remains pending.** Final independent review is in progress. No real plotter was connected or moved during development.
+**Software workflow implemented, tested and independently reviewed; physical TerraPen qualification remains pending.** No real plotter was connected or moved during development.
 
 ## Run locally
 
@@ -53,9 +53,11 @@ The first code review found 1 blocker, 3 major and 2 minor issues. All six were 
 | JSON object key order and allowed numeric noise were rejected | Compare reference fields by value and deltaZ within the documented 0.000001 mm tolerance. |
 | Rounded coordinates could collapse multiple grid points | Reject grids with duplicate rounded axis coordinates and document storage precision. |
 
-Final ship review and full screenshot matrix: pending at this draft stage.
+The final review found one major and one minor issue, both fixed and independently retested in Chrome. Saved files now require disconnection and never copy motion settings into live controls. The point inspector clears across meshes and connections and reads the active mesh. The expanded browser regression passes. Both configured review rounds are closed, with no open findings. The final reviewer approved the software for supervised first hardware qualification. See [ship review](review/ship-review.md) and [repairs](review/ship-fixes.md).
 
 ## Limits and remaining physical check
+
+The final screenshot matrix inspected **4,745 elements across 30 states and 15 viewports: 0 broken, 6 weak**. The remaining warnings concern 11 px secondary machine-identity labels on tablet and landscape-phone layouts. They are retained as a minor visual limitation; controls and measurement values pass. The contact sheet and desktop result were visually inspected. [Preview](review/preview.png).
 
 V1 still needs a supervised 2×2 scan on the actual TerraPen to qualify the installed firmware endpoint, GPIO25 polarity, switch mechanics, Z direction/clearance, homing repeatability and captured heights. Do not treat the demo as a measured calibration.
 

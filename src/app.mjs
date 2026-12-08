@@ -13,14 +13,13 @@ function download(name, text, type) {
 }
 function filename(ext) { return `terrapen-${mesh.source}-${mesh.complete ? 'mesh' : 'partial'}-${mesh.createdAt.slice(0, 10)}.${ext}`; }
 function showLocal(value) {
-  if (['probing', 'homing'].includes(state.phase)) throw Error('Stop the active operation before opening a saved mesh.');
+  if (state.phase !== 'disconnected' || pending) throw Error('Disconnect the controller before opening a saved mesh.');
   mesh = readMesh(value); localView = true; selected = null;
-  for (const [k, v] of Object.entries(mesh.settings)) $(k).value = v;
   render();
 }
 $('theme').onclick = () => { document.body.classList.toggle('light'); $('theme').textContent = document.body.classList.contains('light') ? 'Night mode' : 'Daylight'; draw(); };
-$('connect').onclick = () => action(async () => { await api('connect', { source: 'hardware', address: $('address').value.trim() }); localView = false; mesh = null; $('safe').checked = false; });
-$('demo').onclick = () => action(async () => { await api('connect', { source: 'demo' }); localView = false; mesh = null; $('safe').checked = false; });
+$('connect').onclick = () => action(async () => { await api('connect', { source: 'hardware', address: $('address').value.trim() }); localView = false; mesh = null; selected = null; $('safe').checked = false; });
+$('demo').onclick = () => action(async () => { await api('connect', { source: 'demo' }); localView = false; mesh = null; selected = null; $('safe').checked = false; });
 $('disconnect').onclick = () => action(() => api('disconnect'));
 $('checkSwitch').onclick = () => action(() => api('check-switch'));
 $('home').onclick = () => action(() => api('home', { safeConfirmed: $('safe').checked }));
@@ -62,9 +61,10 @@ function render() {
   $('home').disabled = !connected || running || fault || state.switchStage !== 3 || !$('safe').checked || pending;
   $('home').textContent = state.homed ? 'X / Y homed ✓' : state.phase === 'homing' ? 'Homing X / Y…' : 'Home X / Y';
   $('safe').disabled = running;
-  $('start').disabled = !state.homed || running || fault || !s || pending || !$('safe').checked;
+  $('start').disabled = localView || !connected || !state.homed || running || fault || !s || pending || !$('safe').checked;
   $('stop').disabled = !connected || fault;
-  $('openMesh').disabled = running; $('restore').disabled = running;
+  $('openMesh').disabled = connected || pending; $('restore').disabled = connected || pending;
+  $('openMesh').title = $('restore').title = connected ? 'Disconnect before viewing saved measurements.' : '';
   $('exportJson').disabled = !mesh?.points.length; $('exportCsv').disabled = !mesh?.points.length;
   const n = state.switchStage || 0;
   $('checkSwitch').textContent = ['Check released switch', 'Check pressed switch', 'Check released switch', 'Switch checked ✓'][n];
@@ -90,7 +90,11 @@ function render() {
   $('tableCount').textContent = `${points.length} points`;
   $('rows').replaceChildren(...points.map(p => { const tr = document.createElement('tr'); for (const value of [`${p.ix + 1}.${p.iy + 1}`, p.x.toFixed(3), p.y.toFixed(3), p.z.toFixed(3), p.deltaZ?.toFixed(3) ?? '—']) { const td = document.createElement('td'); td.textContent = value; tr.append(td); } return tr; }));
   $('log').textContent = state.log?.join('\n') || 'No controller connected.';
-  draw();
+  renderReadout(); draw();
+}
+function renderReadout() {
+  const p = mesh?.points.find(p => p.ix === selected?.ix && p.iy === selected?.iy);
+  $('pointReadout').textContent = p ? `Point ${p.ix+1}.${p.iy+1} · X ${p.x.toFixed(2)} / Y ${p.y.toFixed(2)} · Z ${p.z.toFixed(3)} · Δ ${p.deltaZ?.toFixed(3)??'—'} mm` : 'Select a measured point to inspect its height.';
 }
 function heat(t) {
   const stops = [[75,120,170],[156,185,155],[235,177,98]];
@@ -152,8 +156,7 @@ $('map').addEventListener('click', event => {
   if(!geometry||!mesh?.points.length)return;
   const r=$('map').getBoundingClientRect(),{ox,oy,w,h}=geometry,x=(event.clientX-r.left-ox)/w*594,y=(1-(event.clientY-r.top-oy)/h)*420;
   selected=[...mesh.points].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
-  $('pointReadout').textContent=`Point ${selected.ix+1}.${selected.iy+1} · X ${selected.x.toFixed(2)} / Y ${selected.y.toFixed(2)} · Z ${selected.z.toFixed(3)} · Δ ${selected.deltaZ?.toFixed(3)??'—'} mm`;
-  draw();
+  renderReadout(); draw();
 });
 new ResizeObserver(draw).observe($('map'));
 window.addEventListener('beforeunload', event => { if(['probing','homing'].includes(state.phase)){event.preventDefault();event.returnValue='';} });

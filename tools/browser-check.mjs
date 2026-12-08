@@ -26,6 +26,14 @@ try{
   const downloadJson=page.waitForEvent('download');await page.locator('#exportJson').click();const json=await downloadJson;
   const mesh=readMesh(JSON.parse(await readFile(await json.path(),'utf8')));assert.equal(mesh.points.length,35);assert.equal(mesh.complete,true);assert.equal(mesh.source,'demo');
   assert.match(json.suggestedFilename(),/demo-mesh/);
+  assert.equal(await page.locator('#openMesh').isDisabled(),true);
+  assert.equal(await page.locator('#restore').isDisabled(),true);
+  const imported=structuredClone(mesh); imported.settings.travelFeed=123;
+  imported.points.forEach(p=>{p.z=-1;p.machine[2]=-1;p.deltaZ=0;}); imported.reference.z=-1;
+  await page.locator('#meshFile').setInputFiles({name:'other.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});
+  await page.waitForFunction(()=>document.getElementById('error').textContent.includes('Disconnect'));
+  assert.notEqual(await page.locator('#travelFeed').inputValue(),'123');
+  assert.match(await page.locator('#phase').textContent(),/Mesh complete/);
   const downloadCsv=page.waitForEvent('download');await page.locator('#exportCsv').click();assert.equal((await readFile(await (await downloadCsv).path(),'utf8')).trim().split('\r\n').length,36);
   await page.locator('#theme').click();await page.screenshot({path:'.100x/browser-check/phone-daylight.png',fullPage:true});
   await page.setViewportSize({width:1440,height:1000});await page.locator('#theme').click();await page.screenshot({path:'.100x/browser-check/desktop-complete.png',fullPage:true});
@@ -37,9 +45,23 @@ try{
   await page.locator('#disconnect').click();
   await page.locator('#meshFile').setInputFiles({name:'complete.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(mesh))});
   await page.waitForFunction(()=>document.getElementById('phase').textContent.includes('Saved demo mesh'));
+  await page.locator('#map').click();
+  assert.match(await page.locator('#pointReadout').textContent(),/Point/);
+  await page.locator('#meshFile').setInputFiles({name:'other.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(imported))});
+  await page.waitForFunction(()=>document.getElementById('pointReadout').textContent.startsWith('Select'));
+  assert.equal(await page.locator('#start').isDisabled(),true);
+  assert.notEqual(await page.locator('#travelFeed').inputValue(),'123');
+  await page.locator('#map').click();
+  assert.match(await page.locator('#pointReadout').textContent(),/Z -1.000/);
   await page.locator('#meshFile').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":999}')});
   await page.waitForFunction(()=>!document.getElementById('error').hidden);assert.match(await page.locator('#error').textContent(),/supported/);
   assert.match(await page.locator('#measured').textContent(),/35/);
+  await page.locator('#demo').click();
+  await page.waitForFunction(()=>document.getElementById('phase').textContent.includes('Prepare the probe'));
+  assert.equal(await page.locator('#start').isDisabled(),true);
+  assert.match(await page.locator('#pointReadout').textContent(),/^Select/);
+  assert.notEqual(await page.locator('#travelFeed').inputValue(),'123');
+  await page.locator('#disconnect').click();
   for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
   assert.deepEqual(errors,[]);
   console.log('PASS browser flow: 35-point demo; JSON/CSV downloads; visible phone stop and map; explicit demo status; stop yields partial export; valid/invalid file reopen; four widths; 0 page errors.');

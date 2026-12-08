@@ -1,0 +1,2 @@
+F1 accept. src/app.mjs derives readout from the current mesh and clears selection across files and connections. Independent Chrome retest in findings.md confirms changed heights and cleared selection; tools/browser-check.mjs covers the regression.
+F2 accept. src/app.mjs requires disconnection before file open/restore and never copies imported settings into live controls. Independent Chrome retest confirms forced input is refused, viewing disables motion, and reconnection retains live feeds with fresh setup required.
