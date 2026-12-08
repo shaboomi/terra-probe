@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Controller } from '../src/controller.mjs';
+import { Controller, motionDeadline } from '../src/controller.mjs';
 import { Protocol } from '../src/protocol.mjs';
 import { DemoWire } from '../src/demo.mjs';
 import { DEFAULTS, readMesh } from '../src/mesh.mjs';
@@ -49,4 +49,35 @@ test('liveness: responsive controller terminates a 7x5 scan with 35 confirmed co
 test('liveness: disconnect settles an in-flight probe and blocks retries',async()=>{
   const {c,wire,p}=setup();await ready(c,wire);const send=wire.send.bind(wire);wire.send=s=>{if(s.includes('G38.2'))p.fail(Error('Injected Wi-Fi loss'));else send(s);};
   await assert.rejects(c.run(small),/Wi-Fi loss/);assert.equal(c.state.samples.length,0);assert.equal(c.state.phase,'fault');await assert.rejects(c.run(small));
+});
+test('invariant: unsafe XY arrival blocks the downward stroke before it is sent',async()=>{
+  for(const change of [w=>w.pressed=true,w=>w.position[2]=-2,w=>w.position[0]+=1]){
+    const {c,wire}=setup();await ready(c,wire);const send=wire.send.bind(wire);
+    wire.send=s=>{send(s);if(s.includes('G53 G1 X'))change(wire);};
+    await assert.rejects(c.run(small));assert.equal(wire.commands.filter(s=>s.includes('G38.2')).length,0);assert.equal(c.state.samples.length,0);
+  }
+});
+test('invariant: every homing axis checks clearance, including initial Alarm state',async()=>{
+  for(const when of ['before','afterX']){
+    const {c,wire}=setup();await c.initialize();await c.checkSwitch();wire.pressed=true;await c.checkSwitch();wire.pressed=false;await c.checkSwitch();
+    if(when==='before')wire.pressed=true;
+    else {const send=wire.send.bind(wire);wire.send=s=>{send(s);if(s.trim()==='$HX')wire.position[2]-=2;};}
+    await assert.rejects(c.home(true));assert.equal(wire.commands.includes('$HY\n'),false);if(when==='before')assert.equal(wire.commands.includes('$HX\n'),false);
+  }
+  const {c,wire}=setup();await ready(c,wire);const send=wire.send.bind(wire);let once=true;
+  wire.send=s=>{if(s==='?'&&once){once=false;wire.emit('<Alarm|MPos:3,3,0>\n');}else send(s);};
+  await c.home(true);assert.equal(c.state.homed,true);
+});
+test('precondition: work-position reporting is refused before any homing',async()=>{
+  for(const suffix of ['', '|WCO:0,0,0']){
+    const {c,wire}=setup(s=>s.replace('MPos:3,3,0','WPos:3,3,0'+suffix));
+    await assert.rejects(c.initialize(),/\$10=1/);assert.equal(wire.commands.includes('$HX\n'),false);
+  }
+});
+test('liveness: deadlines cover valid slow traverses while status loss keeps its own deadline',async()=>{
+  const duration=584/50*60000,deadline=motionDeadline([5,5,0],[589,5,0],50);assert.ok(deadline>duration+15000);assert.ok(deadline<=1800000);
+  assert.equal(motionDeadline([0,0,0],[0,0,0],50),15000);assert.throws(()=>motionDeadline([0,0,0],[1,1,1],0));
+  const {c,p,wire}=setup();await ready(c,wire);const idle=p.idle.bind(p),deadlines=[];
+  p.idle=timeout=>{deadlines.push(timeout);return idle(timeout);};await c.run({...small,nx:2,ny:2,travelFeed:50});
+  assert.ok(deadlines.some(ms=>ms>=deadline));assert.equal(p.timeout,60);
 });

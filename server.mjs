@@ -33,14 +33,19 @@ export async function connectWire(address, receive, fault) {
   return { send: text => { if (socket.readyState !== WebSocket.OPEN) throw Error('Controller disconnected.'); socket.send(text); }, close: () => socket.close() };
 }
 export function createApp({ wireFactory = connectWire, ownerTimeout = 10000 } = {}) {
-  let owner = null, lastSeen = 0, wire = null, controller = null, connecting = false;
+  let owner = null, lastSeen = 0, wire = null, controller = null, connecting = false, generation = 0;
   let snapshot = { phase: 'disconnected', message: 'Connect to your Jackpot3 or explore a demo mesh.', samples: [], mesh: null };
   const log = [];
   const record = line => { log.push(line.slice(0, 400)); if (log.length > 160) log.shift(); };
   const update = state => { snapshot = { ...state }; };
   const disconnect = () => {
+    generation++; connecting = false;
     const old = controller; controller = null;
-    if (old) old.p.stop('Disconnected. Reconnect and home before the next run.');
+    if (old) {
+      const reason = 'Disconnected. Reconnect and home before the next run.';
+      if (old.busy && ['homing','probing'].includes(old.state.phase)) old.p.stop(reason);
+      else old.p.fail(Error(reason));
+    }
     wire?.close(); wire = null;
     snapshot = { ...snapshot, phase: 'disconnected', homed: false, switchStage: 0, message: 'Disconnected. Measurements remain available to export.' };
   };
@@ -74,15 +79,29 @@ export function createApp({ wireFactory = connectWire, ownerTimeout = 10000 } = 
           if (connecting || controller) throw Error('Disconnect the current session first.');
           if (!['hardware', 'demo'].includes(data.source)) throw Error('Choose Wi-Fi or demo.');
           connecting = true;
+          const attempt = ++generation, connectionOwner = owner;
+          const current = () => attempt === generation && owner === connectionOwner;
+          let attemptWire, p, localController;
           try {
-            let p;
-            const fault = error => { p?.fail(error); };
-            wire = data.source === 'demo' ? new DemoWire() : await wireFactory(data.address, text => p?.feed(text), fault);
-            p = new Protocol(text => { record(`> ${text === '\x18' ? '[soft reset]' : text.trim()}`); wire.send(text); }, { onLine: record, onFault: error => { controller?.fault(error); try { wire?.send('\x18'); } catch {} } });
-            if (data.source === 'demo') wire.receive = text => p.feed(text);
-            controller = new Controller(p, data.source, update);
-            await controller.initialize(); update(controller.state);
-          } catch (error) { disconnect(); throw error; } finally { connecting = false; }
+            const fault = error => { if (current()) p?.fail(error); };
+            attemptWire = data.source === 'demo' ? new DemoWire() : await wireFactory(data.address, text => { if (current()) p?.feed(text); }, fault);
+            if (!current()) { attemptWire.close(); throw Error('Connection cancelled because its browser session ended.'); }
+            wire = attemptWire;
+            p = new Protocol(text => {
+              if (!current() && text !== '\x18') throw Error('Connection session ended.');
+              record(`> ${text === '\x18' ? '[soft reset]' : text.trim()}`); attemptWire.send(text);
+            }, { onLine: line => { if(current()) record(line); }, onFault: error => { if(current()) {
+              const moving = localController?.busy && ['homing','probing'].includes(localController.state.phase);
+              localController?.fault(error);
+              if(moving) try { attemptWire.send('\x18'); } catch {}
+            } } });
+            if (data.source === 'demo') attemptWire.receive = text => { if(current()) p.feed(text); };
+            localController = new Controller(p, data.source, state => { if(current()) update(state); });
+            controller = localController;
+            await localController.initialize();
+            if (!current()) throw Error('Connection session ended.');
+            update(localController.state);
+          } catch (error) { if(current()) disconnect(); else attemptWire?.close(); throw error; } finally { if(current()) connecting = false; }
           return json(200, { ok: true });
         }
         if (!controller) throw Error('Connect first.');

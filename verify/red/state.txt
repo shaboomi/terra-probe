@@ -1,16 +1,16 @@
 # made by 100x verify mutate
 # command: node --test --test-name-pattern=state: tests/*.test.mjs
-# defect: src/mesh.mjs:17 edit: Generate an extra column outside grid indices.
+# defect: src/mesh.mjs:22 edit: Generate an extra column outside grid indices.
 # exit: 1
-# digest: 10ede51abdc36a47
-FAIL  state. a planted defect made the check fail at src/mesh.mjs:17: edit: Generate an extra column outside grid indices. (exit 1)
-✔ tests\controller.test.mjs (95.351ms)
-✖ state: grids are finite, bounded, unique and cover all requested edges (2.8215ms)
-✖ state: partial meshes remain partial even with all samples (0.4848ms)
-✔ state: protocol parsers reject invalid coordinate numbers and expose probe status (1.268ms)
-✔ state: response buffers are bounded (1.0685ms)
-✔ tests\server.test.mjs (116.5049ms)
-✔ tests\websocket.test.mjs (118.2297ms)
+# digest: 7e8ada007408fae0
+FAIL  state. a planted defect made the check fail at src/mesh.mjs:22: edit: Generate an extra column outside grid indices. (exit 1)
+✔ tests\controller.test.mjs (83.7275ms)
+✖ state: grids are finite, bounded, unique and cover all requested edges (1.7914ms)
+✖ state: partial meshes remain partial even with all samples (0.4972ms)
+✔ state: protocol parsers reject invalid coordinate numbers and expose probe status (1.1751ms)
+✔ state: response buffers are bounded (0.9515ms)
+✔ tests\server.test.mjs (105.1351ms)
+✔ tests\websocket.test.mjs (105.6119ms)
 ℹ tests 7
 ℹ suites 0
 ℹ pass 5
@@ -18,12 +18,12 @@ FAIL  state. a planted defect made the check fail at src/mesh.mjs:17: edit: Gene
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 157.9141
+ℹ duration_ms 141.3028
 
 ✖ failing tests:
 
 test at tests\mesh.test.mjs:6:1
-✖ state: grids are finite, bounded, unique and cover all requested edges (2.8215ms)
+✖ state: grids are finite, bounded, unique and cover all requested edges (1.7914ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
   
   6 !== 4
@@ -42,9 +42,9 @@ test at tests\mesh.test.mjs:6:1
   }
 
 test at tests\mesh.test.mjs:36:1
-✖ state: partial meshes remain partial even with all samples (0.4848ms)
+✖ state: partial meshes remain partial even with all samples (0.4972ms)
   Error: A complete mesh requires every point.
-      at makeMesh (file://<project>/src/mesh.mjs:54:57)
+      at makeMesh (file://<project>/src/mesh.mjs:59:57)
       at fixture (file://<project>/tests/mesh.test.mjs:5:29)
       at TestContext.<anonymous> (file://<project>/tests/mesh.test.mjs:37:11)
       at Test.runInAsyncScope (node:async_hooks:227:14)

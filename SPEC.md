@@ -63,7 +63,7 @@ CSV is an inspection export, **not** the compensation interchange format: it omi
 | `reference` | Fixed indices (0,0), with Z of that sample. `z: null` only if the reference sample is absent from a partial file. |
 | `points` | Sorted by increasing `iy`, then increasing `ix` (canonical row-major). Acquisition is serpentine but export ordering is not. No duplicates. |
 | `point.ix`, `iy` | Integer indices within the configured grid. |
-| `point.x`, `y` | Target coordinates: xMin + ix × (xMax−xMin)/(nx−1), likewise Y, rounded to six decimals. Accept ≤ 0.000001 mm numeric tolerance. |
+| `point.x`, `y` | Target coordinates: xMin + ix × (xMax−xMin)/(nx−1), likewise Y, rounded to six decimals. Accept ≤ 0.000001 mm numeric tolerance. Adjacent rounded coordinates must be distinct; reject collapsed grids. Six decimals describe storage precision, not physical measurement accuracy. |
 | `point.machine` | Raw successful PRB [X,Y,Z] machine coordinates. X/Y must match target to ≤ 0.05 mm; Z must equal `point.z`. |
 | `point.z` | Finite raw machine Z, within [safeZ−depth−0.01, safeZ+0.01]. Stored without subtraction or plane fitting. |
 | `point.deltaZ` | `round(point.z − reference.z, 6)`, or null if reference absent. Recompute and compare with tolerance 0.000001 mm. |

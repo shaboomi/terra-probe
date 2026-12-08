@@ -7,6 +7,11 @@ export function validateSettings(input) {
   }
   for (const k of ['nx', 'ny']) if (!Number.isInteger(s[k]) || s[k] < 2 || s[k] > 31) throw Error('Use 2–31 measurements on each axis.');
   if (s.xMin < 0 || s.xMax > 594 || s.xMin >= s.xMax || s.yMin < 0 || s.yMax > 420 || s.yMin >= s.yMax) throw Error('The grid must fit inside X 0–594 and Y 0–420 mm.');
+  for (const axis of ['x','y']) {
+    const count = s[axis === 'x' ? 'nx' : 'ny'], low = s[`${axis}Min`], high = s[`${axis}Max`];
+    const coordinates = Array.from({length:count}, (_, i) => round(low + i * (high-low)/(count-1)));
+    if (new Set(coordinates).size !== count) throw Error('Grid points must remain distinct at 0.000001 mm coordinate precision.');
+  }
   if (s.depth < 0.1 || s.depth > 14) throw Error('Probe travel must be 0.1–14 mm from the starting clearance.');
   if (s.probeFeed < 5 || s.probeFeed > 120 || s.travelFeed < 50 || s.travelFeed > 3000 || s.retractFeed < 10 || s.retractFeed > 600) throw Error('Feeds outside limits: probe 5–120, travel 50–3000, retract 10–600 mm/min.');
   return s;
@@ -33,7 +38,7 @@ export function statusReport(line) {
   const kv = Object.fromEntries(fields.map(f => { const i = f.indexOf(':'); return [f.slice(0, i), f.slice(i + 1)]; }));
   const vector = v => v?.split(',').length === 3 && v.split(',').every(n => n.trim() && Number.isFinite(Number(n))) ? v.split(',').map(Number) : null;
   const mpos = vector(kv.MPos), wpos = vector(kv.WPos), wco = vector(kv.WCO);
-  return { state, mpos: mpos || (wpos && wco ? wpos.map((v, i) => v + wco[i]) : null), probe: (kv.Pn || '').includes('P'), toolsetter: (kv.Pn || '').includes('T') };
+  return { state, mpos: mpos || (wpos && wco ? wpos.map((v, i) => v + wco[i]) : null), positionMode: mpos ? 'machine' : wpos ? 'work' : 'unknown', probe: (kv.Pn || '').includes('P'), toolsetter: (kv.Pn || '').includes('T') };
 }
 export function acceptSample(target, report, safeZ, depth, samples) {
   if (!report?.success || ![report.x, report.y, report.z, safeZ, depth].every(Number.isFinite)) throw Error('Probe did not report a successful contact.');
@@ -64,7 +69,8 @@ export function readMesh(value) {
   if (!value || value.format !== 'terrapen-bed-mesh' || value.version !== 1 || value.units !== 'mm' || value.machine !== 'terrapen-a2-jackpot3' || typeof value.complete !== 'boolean' || !Array.isArray(value.points) || value.points.length > 961) throw Error('Not a supported TerraPen mesh v1 file.');
   if (value.coordinateSystem?.xy !== 'machine' || value.coordinateSystem?.origin !== 'bottom-left' || value.coordinateSystem?.zPositive !== 'up' || value.coordinateSystem?.z !== 'machine' || value.bed?.width !== 594 || value.bed?.height !== 420 || typeof value.createdAt !== 'string' || !Number.isFinite(Date.parse(value.createdAt))) throw Error('Unsupported coordinates or metadata.');
   const rebuilt = makeMesh(value.settings, value.points, value);
-  if (JSON.stringify(value.reference) !== JSON.stringify(rebuilt.reference) || value.points.some((p, i) => p.ix !== rebuilt.points[i].ix || p.iy !== rebuilt.points[i].iy || p.deltaZ !== rebuilt.points[i].deltaZ)) throw Error('Mesh ordering or height offsets are inconsistent.');
+  const close = (a,b) => a === null || b === null ? a === b : Number.isFinite(a) && Number.isFinite(b) && Math.abs(a-b) <= 0.000001;
+  if (value.reference?.ix !== 0 || value.reference?.iy !== 0 || !close(value.reference?.z,rebuilt.reference.z) || value.points.some((p, i) => p.ix !== rebuilt.points[i].ix || p.iy !== rebuilt.points[i].iy || !close(p.deltaZ,rebuilt.points[i].deltaZ))) throw Error('Mesh ordering or height offsets are inconsistent.');
   return rebuilt;
 }
 export function csv(mesh) {

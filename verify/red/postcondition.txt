@@ -1,27 +1,28 @@
 # made by 100x verify mutate
 # command: node --test --test-name-pattern=postcondition: tests/*.test.mjs
-# defect: src/mesh.mjs:55 edit: Reverse canonical export ordering.
+# defect: src/mesh.mjs:60 edit: Reverse canonical export ordering.
 # exit: 1
-# digest: fa708d0f0afbfddb
-FAIL  postcondition. a planted defect made the check fail at src/mesh.mjs:55: edit: Reverse canonical export ordering. (exit 1)
-✔ postcondition: failed final retract leaves all samples labelled partial (518.1485ms)
-✖ postcondition: exports preserve raw Z, canonical order, delta and provenance (3.9752ms)
-✔ tests\protocol.test.mjs (91.6774ms)
-✔ tests\server.test.mjs (119.2433ms)
-✔ tests\websocket.test.mjs (114.1711ms)
-ℹ tests 5
+# digest: d7eefafbe58ed83f
+FAIL  postcondition. a planted defect made the check fail at src/mesh.mjs:60: edit: Reverse canonical export ordering. (exit 1)
+✔ postcondition: failed final retract leaves all samples labelled partial (980.9522ms)
+✖ postcondition: exports preserve raw Z, canonical order, delta and provenance (3.1075ms)
+✖ postcondition: JSON object order and documented numeric tolerance are accepted (0.6111ms)
+✔ tests\protocol.test.mjs (80.8442ms)
+✔ tests\server.test.mjs (111.5988ms)
+✔ tests\websocket.test.mjs (105.8072ms)
+ℹ tests 6
 ℹ suites 0
 ℹ pass 4
-ℹ fail 1
+ℹ fail 2
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 614.9977
+ℹ duration_ms 1077.3554
 
 ✖ failing tests:
 
 test at tests\mesh.test.mjs:21:1
-✖ postcondition: exports preserve raw Z, canonical order, delta and provenance (3.9752ms)
+✖ postcondition: exports preserve raw Z, canonical order, delta and provenance (3.1075ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -60,5 +61,28 @@ test at tests\mesh.test.mjs:21:1
     actual: [ [ 1, 1 ], [ 0, 1 ], [ 1, 0 ], [ 0, 0 ] ],
     expected: [ [ 0, 0 ], [ 1, 0 ], [ 0, 1 ], [ 1, 1 ] ],
     operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mesh.test.mjs:58:1
+✖ postcondition: JSON object order and documented numeric tolerance are accepted (0.6111ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0.3 !== 0.1
+  
+      at TestContext.<anonymous> (file://<project>/tests/mesh.test.mjs:60:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.3,
+    expected: 0.1,
+    operator: 'strictEqual',
     diff: 'simple'
   }

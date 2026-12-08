@@ -46,7 +46,17 @@ test('state: protocol parsers reject invalid coordinate numbers and expose probe
   assert.equal(probeReport('[PRB:5,10,-2:0]').success,false);
   for(const l of ['[PRB:1,NaN,2:1]','[PRB:1,,2:1]','[PRB:1,2:1]'])assert.throws(()=>probeReport(l));
   assert.equal(probeReport('ok'),null);
-  assert.deepEqual(statusReport('<Idle|MPos:1,2,3|Pn:P>'),{state:'Idle',mpos:[1,2,3],probe:true,toolsetter:false});
+  assert.deepEqual(statusReport('<Idle|MPos:1,2,3|Pn:P>'),{state:'Idle',mpos:[1,2,3],positionMode:'machine',probe:true,toolsetter:false});
   assert.deepEqual(statusReport('<Run|WPos:1,2,3|WCO:10,20,30>').mpos,[11,22,33]);
   assert.equal(statusReport('<Idle|MPos:1,,3>').mpos,null);assert.equal(statusReport('<Idle|WPos:1,2,3>').mpos,null);
+});
+test('precondition: grids cannot collapse at export coordinate precision',()=>{
+  assert.throws(()=>grid({...DEFAULTS,nx:31,xMin:5,xMax:5.00000001}),/distinct/);
+  assert.throws(()=>grid({...DEFAULTS,ny:31,yMin:5,yMax:5.00000001}),/distinct/);
+  assert.equal(new Set(grid({...small,xMin:5,xMax:5.000001}).map(p=>p.x)).size,2);
+});
+test('postcondition: JSON object order and documented numeric tolerance are accepted',()=>{
+  const m=fixture();m.reference={z:m.reference.z,iy:0,ix:0};m.points[1].deltaZ+=0.0000005;
+  assert.equal(readMesh(m).points[1].deltaZ,.1);
+  m.points[1].deltaZ+=0.00001;assert.throws(()=>readMesh(m));
 });

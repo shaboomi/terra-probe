@@ -2,14 +2,14 @@
 # command: node --test --test-name-pattern=transition: tests/*.test.mjs
 # defect: src/protocol.mjs:69 edit: Stop no longer sends reset.
 # exit: 1
-# digest: deabc31ea0c079b9
+# digest: 42fcf92d000de219
 FAIL  transition. a planted defect made the check fail at src/protocol.mjs:69: edit: Stop no longer sends reset. (exit 1)
-✔ transition: operator stop prevents all later moves and invalidates homing (129.3451ms)
-✔ tests\mesh.test.mjs (87.0316ms)
-✔ transition: fragmented PRB plus ack resolves exactly one probing command (2.0174ms)
-✖ transition: stop rejects pending work and emits only one realtime reset (1.4957ms)
-✔ transition: page release relinquishes ownership immediately (162.6354ms)
-✔ tests\websocket.test.mjs (116.2914ms)
+✔ transition: operator stop prevents all later moves and invalidates homing (252.1893ms)
+✔ tests\mesh.test.mjs (85.2126ms)
+✔ transition: fragmented PRB plus ack resolves exactly one probing command (1.9337ms)
+✖ transition: stop rejects pending work and emits only one realtime reset (1.3205ms)
+✔ transition: page release relinquishes ownership immediately (153.3844ms)
+✔ tests\websocket.test.mjs (116.7658ms)
 ℹ tests 6
 ℹ suites 0
 ℹ pass 5
@@ -17,12 +17,12 @@ FAIL  transition. a planted defect made the check fail at src/protocol.mjs:69: e
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 344.1235
+ℹ duration_ms 355.5479
 
 ✖ failing tests:
 
 test at tests\protocol.test.mjs:22:1
-✖ transition: stop rejects pending work and emits only one realtime reset (1.4957ms)
+✖ transition: stop rejects pending work and emits only one realtime reset (1.3205ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   

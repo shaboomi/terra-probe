@@ -25,3 +25,24 @@ ts	id	event	commit	hash	note	result
 2026-12-07T23:45:24Z	liveness	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/liveness.txt	killed 1 of 1
 2026-12-07T23:45:28Z	system	mutate	7d2462d	cce5dc121eb34faf	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/system.txt	killed 1 of 1
 2026-12-07T23:47:08Z	waived-verify-seed-defects-mjs	waive	7d2462d		Test-only mutation driver; not production logic	waived
+2026-12-08T05:32:57Z	state	run	86a1201	7349c602230319c0	exit 0, 0.4 s	holds
+2026-12-08T05:32:57Z	transition	run	86a1201	7349c602230319c0	exit 0, 0.5 s	holds
+2026-12-08T05:32:58Z	precondition	run	86a1201	7349c602230319c0	exit 0, 0.5 s	holds
+2026-12-08T05:32:59Z	postcondition	run	86a1201	7349c602230319c0	exit 0, 1.2 s	holds
+2026-12-08T05:33:00Z	invariant	run	86a1201	7349c602230319c0	exit 0, 2.6 s	holds
+2026-12-08T05:33:02Z	liveness	run	86a1201	7349c602230319c0	exit 0, 4.5 s	holds
+2026-12-08T05:33:07Z	system	run	86a1201	7349c602230319c0	exit 0, 1.6 s	holds
+2026-12-08T05:33:10Z	state	mutate	86a1201	7349c602230319c0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/state.txt	killed 1 of 1
+2026-12-08T05:33:12Z	transition	mutate	86a1201	7349c602230319c0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/transition.txt	killed 1 of 1
+2026-12-08T05:33:14Z	precondition	mutate	86a1201	7349c602230319c0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/precondition.txt	killed 1 of 1
+2026-12-08T05:33:18Z	postcondition	mutate	86a1201	7349c602230319c0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/postcondition.txt	killed 1 of 1
+2026-12-08T05:33:24Z	invariant	mutate	86a1201	7349c602230319c0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/invariant.txt	killed 1 of 1
+2026-12-08T05:33:34Z	liveness	mutate	86a1201	7349c602230319c0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/liveness.txt	killed 1 of 1
+2026-12-08T05:33:38Z	system	mutate	86a1201	7349c602230319c0	killed 1, survived 0, invalid 0. 1 planted. Report in verify/mutation/system.txt	killed 1 of 1
+2026-12-08T05:34:22Z	state	sync	86a1201	7349c602230319c0	Reviewed code-review fixes: arrival/homing clearance checks, feed-derived deadlines, per-owner connection generations, MPos handshake, numeric file tolerance and distinct rounded grid coordinates. Regression checks and seeded defects pass.	holds
+2026-12-08T05:34:22Z	transition	sync	86a1201	7349c602230319c0	Reviewed code-review fixes: arrival/homing clearance checks, feed-derived deadlines, per-owner connection generations, MPos handshake, numeric file tolerance and distinct rounded grid coordinates. Regression checks and seeded defects pass.	holds
+2026-12-08T05:34:23Z	precondition	sync	86a1201	7349c602230319c0	Reviewed code-review fixes: arrival/homing clearance checks, feed-derived deadlines, per-owner connection generations, MPos handshake, numeric file tolerance and distinct rounded grid coordinates. Regression checks and seeded defects pass.	holds
+2026-12-08T05:34:23Z	postcondition	sync	86a1201	7349c602230319c0	Reviewed code-review fixes: arrival/homing clearance checks, feed-derived deadlines, per-owner connection generations, MPos handshake, numeric file tolerance and distinct rounded grid coordinates. Regression checks and seeded defects pass.	holds
+2026-12-08T05:34:23Z	invariant	sync	86a1201	7349c602230319c0	Reviewed code-review fixes: arrival/homing clearance checks, feed-derived deadlines, per-owner connection generations, MPos handshake, numeric file tolerance and distinct rounded grid coordinates. Regression checks and seeded defects pass.	holds
+2026-12-08T05:34:24Z	liveness	sync	86a1201	7349c602230319c0	Reviewed code-review fixes: arrival/homing clearance checks, feed-derived deadlines, per-owner connection generations, MPos handshake, numeric file tolerance and distinct rounded grid coordinates. Regression checks and seeded defects pass.	holds
+2026-12-08T05:34:24Z	system	sync	86a1201	7349c602230319c0	Reviewed code-review fixes: arrival/homing clearance checks, feed-derived deadlines, per-owner connection generations, MPos handshake, numeric file tolerance and distinct rounded grid coordinates. Regression checks and seeded defects pass.	holds

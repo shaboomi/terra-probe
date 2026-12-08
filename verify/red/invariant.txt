@@ -1,29 +1,32 @@
 # made by 100x verify mutate
 # command: node --test --test-name-pattern=invariant: tests/*.test.mjs
-# defect: src/mesh.mjs:39 edit: Allow a failed contact to enter the mesh.
+# defect: src/mesh.mjs:44 edit: Allow a failed contact to enter the mesh.
 # exit: 1
-# digest: 63b3544639e190b7
-FAIL  invariant. a planted defect made the check fail at src/mesh.mjs:39: edit: Allow a failed contact to enter the mesh. (exit 1)
-✔ invariant: bad PRB coordinates stop before another move and create no sample (134.9576ms)
-✔ invariant: failed probe keeps earlier samples but never completes or advances (231.5401ms)
-✔ invariant: changed clearance or stuck probe prohibits lateral movement (224.1725ms)
-✖ invariant: failed, stale, duplicated or out-of-range contacts never enter a mesh (1.632ms)
-✔ invariant: lost, failed, malformed, duplicate PRB and controller resets invalidate the stream (2.0842ms)
-✔ tests\server.test.mjs (106.04ms)
-✔ tests\websocket.test.mjs (104.5749ms)
-ℹ tests 7
+# digest: 7602bdc189c4dd58
+FAIL  invariant. a planted defect made the check fail at src/mesh.mjs:44: edit: Allow a failed contact to enter the mesh. (exit 1)
+✔ invariant: bad PRB coordinates stop before another move and create no sample (254.8229ms)
+✔ invariant: failed probe keeps earlier samples but never completes or advances (362.0919ms)
+✔ invariant: changed clearance or stuck probe prohibits lateral movement (391.5891ms)
+✔ invariant: unsafe XY arrival blocks the downward stroke before it is sent (810.658ms)
+✔ invariant: every homing axis checks clearance, including initial Alarm state (518.0017ms)
+✖ invariant: failed, stale, duplicated or out-of-range contacts never enter a mesh (2.2591ms)
+✔ invariant: lost, failed, malformed, duplicate PRB and controller resets invalidate the stream (2.2302ms)
+✔ invariant: late connections cannot attach to a new browser owner (48.8597ms)
+✔ invariant: cancelled connection callbacks never fault a newer demo session (124.0771ms)
+✔ tests\websocket.test.mjs (112.7051ms)
+ℹ tests 10
 ℹ suites 0
-ℹ pass 6
+ℹ pass 9
 ℹ fail 1
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 686.1527
+ℹ duration_ms 2438.3424
 
 ✖ failing tests:
 
 test at tests\mesh.test.mjs:29:1
-✖ invariant: failed, stale, duplicated or out-of-range contacts never enter a mesh (1.632ms)
+✖ invariant: failed, stale, duplicated or out-of-range contacts never enter a mesh (2.2591ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception.
       at TestContext.<anonymous> (file://<project>/tests/mesh.test.mjs:32:92)
       at Test.runInAsyncScope (node:async_hooks:227:14)

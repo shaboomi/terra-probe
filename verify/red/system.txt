@@ -1,14 +1,14 @@
 # made by 100x verify mutate
 # command: node --test --test-name-pattern=system: tests/*.test.mjs
-# defect: src/controller.mjs:51 edit: Send inch mode to a millimetre scan.
+# defect: src/controller.mjs:68 edit: Send inch mode to a millimetre scan.
 # exit: 1
-# digest: 6600746626d57a39
-FAIL  system. a planted defect made the check fail at src/controller.mjs:51: edit: Send inch mode to a millimetre scan. (exit 1)
-✖ system: switch, homing, scan and export complete through the real protocol (689.1559ms)
-✔ tests\mesh.test.mjs (83.3468ms)
-✔ tests\protocol.test.mjs (81.8942ms)
-✔ system: HTTP API completes a demo and retains exported provenance (1278.0553ms)
-✔ system: native WebSocket bridge handles binary chunks, control messages, probing and disconnect (483.5794ms)
+# digest: 26310bcc0407cf14
+FAIL  system. a planted defect made the check fail at src/controller.mjs:68: edit: Send inch mode to a millimetre scan. (exit 1)
+✖ system: switch, homing, scan and export complete through the real protocol (1004.4263ms)
+✔ tests\mesh.test.mjs (86.0995ms)
+✔ tests\protocol.test.mjs (83.8009ms)
+✔ system: HTTP API completes a demo and retains exported provenance (1296.3862ms)
+✔ system: native WebSocket bridge handles binary chunks, control messages, probing and disconnect (687.8979ms)
 ℹ tests 5
 ℹ suites 0
 ℹ pass 4
@@ -16,12 +16,12 @@ FAIL  system. a planted defect made the check fail at src/controller.mjs:51: edi
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1420.3358
+ℹ duration_ms 1439.1941
 
 ✖ failing tests:
 
 test at tests\controller.test.mjs:13:1
-✖ system: switch, homing, scan and export complete through the real protocol (689.1559ms)
+✖ system: switch, homing, scan and export complete through the real protocol (1004.4263ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   

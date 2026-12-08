@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp, validateAddress } from '../server.mjs';
 import { DEFAULTS } from '../src/mesh.mjs';
+import { DemoWire } from '../src/demo.mjs';
 async function fixture(t, options={}) {
   const server=createApp(options);await new Promise(r=>server.listen(0,'127.0.0.1',r));t.after(()=>{server.stop();server.closeAllConnections();});
   const url=`http://127.0.0.1:${server.address().port}`;let token;
@@ -43,4 +44,22 @@ test('liveness: missing browser heartbeat releases controller ownership',async t
 });
 test('transition: page release relinquishes ownership immediately',async t=>{
   const {post}=await fixture(t);await post('connect',{source:'demo'});assert.equal((await post('release')).status,200);assert.equal((await post('acquire')).status,200);
+});
+test('invariant: late connections cannot attach to a new browser owner',async t=>{
+  let resolveWire,entered;const started=new Promise(r=>entered=r),commands=[];
+  const {post}=await fixture(t,{wireFactory:async()=>{entered();return new Promise(r=>resolveWire=r);}});
+  const pending=post('connect',{source:'hardware',address:'ws://192.168.0.1:81/'});await started;
+  assert.equal((await post('release')).status,200);assert.equal((await post('acquire')).status,200);
+  let closed=false;resolveWire({send:s=>commands.push(s),close:()=>{closed=true;}});
+  assert.equal((await pending).status,400);assert.equal(closed,true);assert.deepEqual(commands,[]);
+});
+test('invariant: cancelled connection callbacks never fault a newer demo session',async t=>{
+  let release,oldFault,startedResolve;const started=new Promise(r=>startedResolve=r);
+  const {post,url}=await fixture(t,{wireFactory:async(a,r,f)=>{oldFault=f;startedResolve();return new Promise(resolve=>release=resolve);}});
+  const pending=post('connect',{source:'hardware',address:'ws://192.168.0.1:81/'});await started;await post('release');
+  const acq=await fetch(`${url}/api/acquire`,{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const next=(await acq.json()).token;
+  assert.equal((await post('connect',{source:'demo'},{'X-Session':next})).status,200);
+  const stale=new DemoWire();release(stale);await pending;oldFault(Error('Late close'));
+  const s=await post('state',{}, {'X-Session':next});assert.equal(s.data.source,'demo');assert.equal(s.data.phase,'connected');assert.equal(stale.closed,true);
+  assert.equal((await post('check-switch',{}, {'X-Session':next})).status,200);
 });
