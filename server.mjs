@@ -114,7 +114,7 @@ export function createApp({ wireFactory = connectWire, ownerTimeout = 10000 } = 
         return json(404, { error: 'Unknown action.' });
       }
       if (req.method !== 'GET') return json(405, { error: 'GET required.' });
-      const files = { '/': 'index.html', '/style.css': 'style.css', '/src/app.mjs': 'src/app.mjs', '/src/mesh.mjs': 'src/mesh.mjs', '/SPEC.md': 'SPEC.md', '/README.md': 'README.md' };
+      const files = { '/': 'index.html', '/style.css': 'style.css', '/src/app.mjs': 'src/app.mjs', '/src/mesh.mjs': 'src/mesh.mjs', '/src/terraforge.mjs': 'src/terraforge.mjs', '/SPEC.md': 'SPEC.md', '/README.md': 'README.md' };
       const file = files[url.pathname];
       if (!file) return json(404, { error: 'Not found.' });
       const content = await readFile(new URL(file, import.meta.url));

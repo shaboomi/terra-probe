@@ -1,5 +1,11 @@
 # TerraPen Bed Mesh — v1 review report
 
+## December 10 — terraForge export
+
+Added **Export to terraForge**, producing the machine-config import wrapper from a complete hardware mesh and a supplied profile. The new profile preserves settings, uses a distinct ID/name, retains all samples and original measurement metadata, and starts with compensation disabled. Explicit machine-to-work XY alignment is required. The UI explains saving to Downloads, importing through terraForge Machine Configurations, and setting pen Z zero at the first measured point. No installed profile is overwritten automatically.
+
+Validation: **43 Node tests passed**, including all 961 points of a 31 × 31 mesh, relative-Z conversion, coordinate translation, preserved settings, and refusal of demo/partial/incompatible data. The actual terraForge `isValidBedMesh` and `interpolateBedMesh` from commit `5f9917d` accepted the 961-point output and returned the expected 0.45 mm at the translated centre of a test surface. Browser checks exercised the download, alignment requirement, malformed profile refusal and four widths. Test data were synthetic; no hardware or installed terraForge settings were changed. Current terraForge accepts up to 32 × 32 points and clamps outside mesh bounds; the UI tells users to keep jobs inside the measured rectangle.
+
 ## Single-command homing update
 
 Home X / Y now sends one `$H` instead of separate `$HX` and `$HY` commands. FluidNC owns the complete sequence, including its configured `after_homing` macro. The saved TerraPen config assigns X to cycle 1, Y to cycle 2 and no homing cycle to Z. Configure other machines accordingly before using this app. Z clearance and released-probe checks remain before and after the full cycle; a homing alarm leaves measurement disabled. The combined command deadline is four minutes, retaining the previous two-minute budget per axis.

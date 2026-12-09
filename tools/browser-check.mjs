@@ -64,6 +64,28 @@ try{
   assert.notEqual(await page.locator('#travelFeed').inputValue(),'123');
   await page.locator('#disconnect').click();
   for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
+  assert.equal(await page.locator('#exportForge').isDisabled(),true);
+  // Synthetic hardware-shaped fixture solely for exercising the export UI.
+  // No hardware is contacted and this file is never installed in terraForge.
+  const hardwareFixture={...mesh,source:'hardware'};
+  await page.locator('#meshFile').setInputFiles({name:'test-hardware.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(hardwareFixture))});
+  await page.waitForFunction(()=>!document.getElementById('exportForge').disabled);
+  await page.locator('#exportForge').click();
+  const forgeProfile={id:'original',name:'Test TerraPen',bedWidth:594,bedHeight:420,origin:'bottom-left',penUpCommand:'G0 Z5',penDownCommand:'G0 Z0',connection:{type:'wifi',host:'test.local',port:80}};
+  await page.locator('#forgeFile').setInputFiles({name:'configs.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify([forgeProfile]))});
+  await page.locator('#forgeDownload').click();
+  assert.match(await page.locator('#forgeError').textContent(),/confirm/);
+  await page.locator('#forgeZeroX').fill('-1.5');await page.locator('#forgeZeroY').fill('8');await page.locator('#forgeAligned').check();
+  const forgeDownload=page.waitForEvent('download');await page.locator('#forgeDownload').click();
+  const forge=JSON.parse(await readFile(await(await forgeDownload).path(),'utf8'));
+  assert.equal(forge.terraForge,'machine-configs');assert.equal(forge.configs[0].bedMesh.points.length,35);assert.equal(forge.configs[0].bedMeshEnabled,false);
+  assert.equal(forge.configs[0].bedMesh.points[0].x,6.5);assert.equal(forge.configs[0].bedMesh.points[0].y,-3);assert.equal(forge.configs[0].bedMesh.points[0].z,0);
+  assert.notEqual(forge.configs[0].id,'original');assert.match(await page.locator('#forgeExport').textContent(),/Downloads/);
+  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);}
+  await page.locator('#forgeExport').scrollIntoViewIfNeeded();await page.screenshot({path:'.100x/browser-check/terraforge-export.png'});
+  await page.locator('#forgeFile').setInputFiles({name:'bad-configs.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+  await page.waitForFunction(()=>document.getElementById('forgeError').textContent.includes('Choose'));
+  assert.equal(await page.locator('#forgeDownload').isDisabled(),true);
   assert.deepEqual(errors,[]);
   console.log('PASS browser flow: 35-point demo; JSON/CSV downloads; visible phone stop and map; explicit demo status; stop yields partial export; valid/invalid file reopen; four widths; 0 page errors.');
 }finally{await context.close();await browser.close();server.stop();server.closeAllConnections();}

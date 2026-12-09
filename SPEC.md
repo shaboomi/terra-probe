@@ -1,6 +1,14 @@
 # TerraPen bed-mesh importer specification — v1
 
-Status: exporter implemented; importer implementations for **lineApart Studio** and **TerraForge** are separate work. A future importer must not claim this file is already a native document of either application.
+Status: original measurement exporter implemented. **Export to terraForge** additionally converts a complete hardware mesh into terraForge's machine-config import wrapper (see below). The original `terrapen-bed-mesh` JSON is not a native terraForge document. The lineApart Studio importer remains separate work.
+
+## terraForge profile adapter
+
+`src/terraforge.mjs` exports `{terraForge: "machine-configs", version: 1, configs: [profile]}` for terraForge's existing Import Machine Configs action, checked at upstream commit `5f9917d`. It clones an operator-supplied compatible profile with a new ID/name and `bedMeshEnabled: false`; other profile settings remain intact. The original source mesh and work-zero alignment are retained as `profile.terraProbe` metadata. It never writes the installed settings file.
+
+The native `bedMesh` uses `xPoints=nx`, `yPoints=ny`, `widthMM=xMax-xMin`, `heightMM=yMax-yMin`. Bounds and each point's X/Y are translated by subtracting the confirmed machine coordinates of work zero. Each point's Z is `deltaZ`, in canonical row-major order. No resampling occurs. terraForge supports 2..32 on each axis; every terraProbe grid (2..31) fits. Only complete hardware data and bottom-left 594 × 420 mm profiles with work-coordinate Z commands are accepted.
+
+The operator must establish pen Z zero at the translated first measured point before enabling compensation. terraForge's current interpolator clamps outside the measured bounds; this adapter therefore warns the operator to keep jobs inside them. This does **not** implement the stricter automatic out-of-bounds refusal required of future importers later in this document. Save the wrapper in Downloads, then import through Machine Configurations; do not overwrite `%APPDATA%\terraforge\machine-configs.json` with a wrapper object.
 
 ## Format and purpose
 

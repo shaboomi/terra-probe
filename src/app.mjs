@@ -1,6 +1,9 @@
 import { DEFAULTS, grid, validateSettings, readMesh, csv } from './mesh.mjs';
+import { readForgeProfiles, exportTerraForge } from './terraforge.mjs';
 const $ = id => document.getElementById(id);
 let token, state = { phase: 'disconnected', samples: [] }, mesh = null, selected = null, localView = false, lastSave = '', pollTimer, pending = false;
+let forgeProfiles = [], forgeMeshKey = '';
+function clearForgeConfirmation() { $('forgeAligned').checked = false; $('forgeResult').textContent = ''; }
 const settings = () => validateSettings(Object.fromEntries(Object.keys(DEFAULTS).map(k => [k, $(k).value.trim() ? Number($(k).value) : NaN])));
 const message = error => { $('error').textContent = error?.message || String(error); $('error').hidden = false; };
 async function api(action, data = {}) {
@@ -31,6 +34,30 @@ $('showValues').onchange = draw;
 for (const key of Object.keys(DEFAULTS)) $(key).addEventListener('input', render);
 $('exportJson').onclick = () => { try { download(filename('json'), JSON.stringify(readMesh(mesh), null, 2) + '\n', 'application/json'); } catch(e) { message(e); } };
 $('exportCsv').onclick = () => { try { download(filename('csv'), csv(mesh), 'text/csv'); } catch(e) { message(e); } };
+$('exportForge').onclick = () => { $('forgeExport').hidden = false; $('forgeExport').scrollIntoView({block:'start'}); };
+$('forgeFile').onchange = async () => {
+  clearForgeConfirmation();
+  forgeProfiles = []; $('forgeProfile').replaceChildren(); $('forgeDownload').disabled = true;
+  try {
+    const file = $('forgeFile').files[0]; if (!file) return;
+    if (file.size > 5000000) throw Error('Machine-config files must be under 5 MB.');
+    forgeProfiles = readForgeProfiles(JSON.parse(await file.text()));
+    $('forgeProfile').replaceChildren(...forgeProfiles.map((p,i)=>Object.assign(document.createElement('option'),{value:String(i),textContent:p.name})));
+    $('forgeDownload').disabled = false; $('forgeError').textContent = '';
+  } catch(e) { $('forgeError').textContent = e.message; }
+};
+$('forgeProfile').onchange = clearForgeConfirmation;
+for (const id of ['forgeZeroX','forgeZeroY']) $(id).addEventListener('input',clearForgeConfirmation);
+$('forgeDownload').onclick = () => {
+  try {
+    const num = id => $(id).value.trim() ? Number($(id).value) : NaN;
+    const value = exportTerraForge(mesh,forgeProfiles[Number($('forgeProfile').value)],{zeroX:num('forgeZeroX'),zeroY:num('forgeZeroY'),aligned:$('forgeAligned').checked,id:crypto.randomUUID()});
+    download('terraforge-terraprobe-machine-config.json',JSON.stringify(value,null,2)+'\n','application/json');
+    const p=value.configs[0], first=p.bedMesh.points[0];
+    $('forgeError').textContent = '';
+    $('forgeResult').textContent = `Saved profile: ${p.name}. In terraForge import this JSON, then select that profile. Set pen Z zero on the board at work X ${first.x}, Y ${first.y} mm before enabling compensation. All ${p.bedMesh.points.length} points are included. Measured work bounds: X ${p.bedMesh.xMinMM} to ${p.bedMesh.xMinMM+p.bedMesh.widthMM}, Y ${p.bedMesh.yMinMM} to ${p.bedMesh.yMinMM+p.bedMesh.heightMM} mm.`;
+  } catch(e) { $('forgeError').textContent=e.message; }
+};
 $('openMesh').onclick = () => $('meshFile').click();
 $('meshFile').onchange = async () => {
   try { const f = $('meshFile').files[0]; if (!f) return; if (f.size > 1000000) throw Error('Mesh files must be under 1 MB.'); showLocal(JSON.parse(await f.text())); } catch (e) { message(e); } finally { $('meshFile').value = ''; }
@@ -66,6 +93,11 @@ function render() {
   $('openMesh').disabled = connected || pending; $('restore').disabled = connected || pending;
   $('openMesh').title = $('restore').title = connected ? 'Disconnect before viewing saved measurements.' : '';
   $('exportJson').disabled = !mesh?.points.length; $('exportCsv').disabled = !mesh?.points.length;
+  $('exportForge').disabled = !mesh?.complete || mesh.source !== 'hardware' || running;
+  $('forgeDownload').disabled = $('exportForge').disabled || !forgeProfiles.length;
+  const nextForgeKey = mesh ? `${mesh.createdAt}:${mesh.source}:${mesh.complete}:${mesh.points.length}` : '';
+  if (nextForgeKey !== forgeMeshKey) { clearForgeConfirmation(); forgeMeshKey = nextForgeKey; }
+  $('exportForge').title = 'Requires a complete hardware mesh; demo and partial meshes are excluded.';
   const n = state.switchStage || 0;
   $('checkSwitch').textContent = ['Check released switch', 'Check pressed switch', 'Check released switch', 'Switch checked ✓'][n];
   $('switchPrompt').textContent = n === 3 ? 'Released → pressed → released. Check passed.' : n === 1 ? 'Press and hold the switch, then check.' : n === 2 ? 'Release the switch, then check.' : 'Release the switch, then check. Demo simulates each action.';
@@ -86,7 +118,7 @@ function render() {
   $('statusDot').className = `status-dot ${fault ? 'fault' : connected ? 'active' : ''}`;
   const progress = localView ? points.length / total : state.progress || 0;
   $('progress').value = progress; $('percent').textContent = `${Math.round(progress*100)}%`;
-  $('exportHint').textContent = mesh ? `${mesh.source === 'demo' ? 'Synthetic demo data — not a calibration for your plotter. ' : ''}${mesh.complete ? 'Complete mesh. ' : 'Partial mesh: missing points are not filled in. ' }JSON includes units, machine coordinates and relative heights. Importers are specified separately.` : 'JSON includes coordinates, units and provenance. Importers for lineApart Studio and TerraForge are specified separately.';
+  $('exportHint').textContent = mesh ? `${mesh.source === 'demo' ? 'Synthetic demo data — not a calibration for your plotter. ' : ''}${mesh.complete ? 'Complete mesh. ' : 'Partial mesh: missing points are not filled in. ' }JSON includes units, machine coordinates and relative heights. terraForge export creates a compatible machine profile.` : 'JSON includes coordinates, units and provenance. Use Export to terraForge for a compatible machine profile. The lineApart importer remains separate.';
   $('tableCount').textContent = `${points.length} points`;
   $('rows').replaceChildren(...points.map(p => { const tr = document.createElement('tr'); for (const value of [`${p.ix + 1}.${p.iy + 1}`, p.x.toFixed(3), p.y.toFixed(3), p.z.toFixed(3), p.deltaZ?.toFixed(3) ?? '—']) { const td = document.createElement('td'); td.textContent = value; tr.append(td); } return tr; }));
   $('log').textContent = state.log?.join('\n') || 'No controller connected.';
