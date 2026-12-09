@@ -14,7 +14,7 @@ test('system: switch, homing, scan and export complete through the real protocol
   const {c,wire}=setup();await ready(c,wire);const m=await c.run(small);assert.equal(c.state.phase,'complete');assert.equal(m.points.length,9);assert.equal(m.source,'demo');assert.deepEqual(readMesh(m),m);
   const cmds=wire.commands.filter(s=>s!=='?');assert.deepEqual(cmds.slice(0,4),['$I\n','$CD\n','$H\n','G21 G90 G94\n']);
   const motion=cmds.slice(4);assert.equal(motion.length,27);
-  for(let i=0;i<motion.length;i+=3){assert.match(motion[i],/^G90 G53 G1 X/);assert.match(motion[i+1],/^G91 G38.2 Z-5 F60/);assert.equal(motion[i+2],'G90 G53 G1 Z0 F300\n');}
+  for(let i=0;i<motion.length;i+=3){assert.match(motion[i],/^G90 G53 G1 X/);assert.match(motion[i+1],/^G91 G38.2 Z-10 F60/);assert.equal(motion[i+2],'G90 G53 G1 Z0 F300\n');}
   assert.equal(wire.position[2],0);assert.equal(wire.pressed,false);
 });
 test('precondition: switch and safe-Z confirmation gate all homing and probing',async()=>{

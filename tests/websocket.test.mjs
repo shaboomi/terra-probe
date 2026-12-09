@@ -31,6 +31,6 @@ test('system: native WebSocket bridge handles binary chunks, control messages, p
   p=new Protocol(s=>wire.send(s),{timeout:1000});const c=new Controller(p,'hardware');p.onFault=e=>c.fault(e);
   await c.initialize();await c.checkSwitch();demo.pressed=true;await c.checkSwitch();demo.pressed=false;await c.checkSwitch();await c.home(true);
   const mesh=await c.run({...DEFAULTS,nx:2,ny:2});assert.equal(mesh.points.length,4);assert.equal(mesh.source,'hardware');assert.equal(mesh.complete,true);
-  assert.ok(demo.commands.includes('G91 G38.2 Z-5 F60\n'));
+  assert.ok(demo.commands.includes('G91 G38.2 Z-10 F60\n'));
   socket.destroy();await new Promise(r=>setTimeout(r,50));assert.equal(p.dead,true);assert.equal(c.state.homed,false);
 });

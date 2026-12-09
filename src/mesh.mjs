@@ -1,4 +1,4 @@
-export const DEFAULTS = Object.freeze({ nx: 7, ny: 5, xMin: 5, xMax: 589, yMin: 5, yMax: 415, depth: 5, probeFeed: 60, travelFeed: 1800, retractFeed: 300 });
+export const DEFAULTS = Object.freeze({ nx: 7, ny: 5, xMin: 5, xMax: 589, yMin: 5, yMax: 415, depth: 10, probeFeed: 60, travelFeed: 1800, retractFeed: 300 });
 export function validateSettings(input) {
   const s = {};
   for (const k of Object.keys(DEFAULTS)) {
