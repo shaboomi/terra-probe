@@ -1,5 +1,11 @@
 # TerraPen Bed Mesh — v1 review report
 
+## Single-command homing update
+
+Home X / Y now sends one `$H` instead of separate `$HX` and `$HY` commands. FluidNC owns the complete sequence, including its configured `after_homing` macro. The saved TerraPen config assigns X to cycle 1, Y to cycle 2 and no homing cycle to Z. Configure other machines accordingly before using this app. Z clearance and released-probe checks remain before and after the full cycle; a homing alarm leaves measurement disabled. The combined command deadline is four minutes, retaining the previous two-minute budget per axis.
+
+All **40 Node tests passed**, including a simulated one-time XY after-homing offset and refusal to probe after a homing alarm. The demo browser workflow also passed. No physical homing was performed for this change.
+
 ## December 9 UI update — terraProbe
 
 Renamed the application to **terraProbe**. Matched terraForge's navy panels, pink accents, compact toolbar, system typography, light theme and theme-aware blue heatmap using its [design tokens](https://github.com/theworkisthework/terraForge/blob/5f9917d5428cf6750d10b9ed99c77529419badda/src/renderer/src/index.css). The address field now defaults to the previously verified `ws://192.168.0.152/` endpoint. Export schema and motion controls are unchanged.

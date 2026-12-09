@@ -46,13 +46,12 @@ export class Controller {
   async home(safeConfirmed) {
     if (this.state.switchStage !== 3 || safeConfirmed !== true) throw Error('Check the probe and confirm physical Z clearance first.');
     return this.exclusive(async () => {
-      this.emit({ phase: 'homing', homed: false, message: 'Homing X, then Y. Z is not homed.' });
+      this.emit({ phase: 'homing', homed: false, message: 'Running the configured X/Y homing cycle and after-homing sequence.' });
       const before = await this.p.status();
       if (!before.mpos) throw Error('No machine position for safe homing.');
       const safeZ = before.mpos[2]; clearance(before,safeZ,{allowAlarm:true});
-      await this.p.command('$HX', 120000); clearance(await this.p.idle(),safeZ);
-      clearance(await this.p.status(),safeZ);
-      await this.p.command('$HY', 120000); const s = await this.p.idle();
+      // One complete firmware cycle: after_homing must not run between X and Y.
+      await this.p.command('$H', 240000); const s = await this.p.idle();
       clearance(s,safeZ);
       this.emit({ phase: 'ready', homed: true, safeZ: s.mpos[2], message: 'X/Y homed. Current Z is the clearance height for this session.' });
     });

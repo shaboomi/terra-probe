@@ -10,8 +10,7 @@ export class DemoWire {
     if (command === '\x18') { this.closed = true; return; }
     if (c === '$I') return this.emit('[VER:3.9:FluidNC demo]\r\nok\r\n');
     if (c === '$CD') return this.emit('report_inches: false\r\nok\r\n');
-    if (c === '$HX') this.position[0] = 3;
-    else if (c === '$HY') this.position[1] = 3;
+    if (c === '$H') { this.position[0] = 3; this.position[1] = 3; }
     else if (c.includes('G38.2')) {
       const [x, y, z] = this.position, depth = Math.abs(Number(/Z(-?[\d.]+)/.exec(c)[1]));
       const contact = -2.4 + 0.38 * Math.sin(x / 130) + 0.24 * Math.cos(y / 100) + x / 2500;
