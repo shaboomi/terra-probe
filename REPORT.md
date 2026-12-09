@@ -1,5 +1,13 @@
 # TerraPen Bed Mesh — v1 review report
 
+## December 9 UI update — terraProbe
+
+Renamed the application to **terraProbe**. Matched terraForge's navy panels, pink accents, compact toolbar, system typography, light theme and theme-aware blue heatmap using its [design tokens](https://github.com/theworkisthework/terraForge/blob/5f9917d5428cf6750d10b9ed99c77529419badda/src/renderer/src/index.css). The address field now defaults to the previously verified `ws://192.168.0.152/` endpoint. Export schema and motion controls are unchanged.
+
+Validation: all 38 Node tests passed; Chrome completed the 35-point demo, downloaded JSON/CSV, verified stop/partial export and saved-file isolation, and checked widths 320, 390, 768 and 1440 with no page errors or horizontal overflow. Dark desktop and light phone screenshots were inspected. No hardware was contacted during this UI update. The independent review below describes the original v1; this visual update was checked by the implementing agent.
+
+Current screenshots: [desktop](review/preview.png), [light phone](review/terraProbe-light-phone.png).
+
 Date: December 8, 2026 (Pacific/Auckland).
 
 **Software workflow implemented, tested and independently reviewed; physical TerraPen qualification remains pending.** No real plotter was connected or moved during development.

@@ -1,8 +1,8 @@
-# TerraPen Bed Mesh
+# terraProbe
 
 A local Windows web app for measuring an A2 TerraPen bed through a Jackpot3 running FluidNC. Connect over Wi-Fi, check the probe, home X/Y, measure a grid and download the results.
 
-![TerraPen Bed Mesh showing a completed synthetic demo surface](review/preview.png)
+![terraProbe showing a completed synthetic demo surface](review/preview.png)
 
 ## Launch
 
@@ -69,7 +69,7 @@ Partial results remain downloadable and are labelled `complete: false`. They can
 
 The heatmap keeps the A2 aspect ratio and bottom-left origin. Colours show Z relative to the first grid point; the range is max minus min, not an accuracy estimate. Filled regions use bilinear interpolation only between four measured corners. Dots are actual samples; unmeasured areas remain empty. Click a dot for exact values or open the measurement table. Dense grids omit on-map value labels to keep them readable.
 
-Daylight switches appearance. No external fonts, analytics or remote assets are loaded.
+Light mode / Dark mode switches appearance. No external fonts, analytics or remote assets are loaded.
 
 ## Limits and qualification
 

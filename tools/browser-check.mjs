@@ -13,6 +13,7 @@ const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(
 await mkdir('.100x/browser-check',{recursive:true});
 try{
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
+  assert.equal(await page.title(),'terraProbe');
   await page.locator('#demo').click();
   for(const text of ['Check released switch','Check pressed switch','Check released switch']){await page.getByRole('button',{name:text,exact:true}).click();}
   await page.locator('#safe').check();await page.locator('#home').click();
@@ -26,6 +27,9 @@ try{
   const downloadJson=page.waitForEvent('download');await page.locator('#exportJson').click();const json=await downloadJson;
   const mesh=readMesh(JSON.parse(await readFile(await json.path(),'utf8')));assert.equal(mesh.points.length,35);assert.equal(mesh.complete,true);assert.equal(mesh.source,'demo');
   assert.match(json.suggestedFilename(),/demo-mesh/);
+  const downloadCsv=page.waitForEvent('download');await page.locator('#exportCsv').click();assert.equal((await readFile(await (await downloadCsv).path(),'utf8')).trim().split('\r\n').length,36);
+  await page.locator('#theme').click();await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(250);await page.screenshot({path:'.100x/browser-check/phone-daylight.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});await page.locator('#theme').click();await page.evaluate(()=>window.scrollTo(0,0));await page.waitForTimeout(250);await page.screenshot({path:'.100x/browser-check/desktop-complete.png',fullPage:true});
   assert.equal(await page.locator('#openMesh').isDisabled(),true);
   assert.equal(await page.locator('#restore').isDisabled(),true);
   const imported=structuredClone(mesh); imported.settings.travelFeed=123;
@@ -34,9 +38,6 @@ try{
   await page.waitForFunction(()=>document.getElementById('error').textContent.includes('Disconnect'));
   assert.notEqual(await page.locator('#travelFeed').inputValue(),'123');
   assert.match(await page.locator('#phase').textContent(),/Mesh complete/);
-  const downloadCsv=page.waitForEvent('download');await page.locator('#exportCsv').click();assert.equal((await readFile(await (await downloadCsv).path(),'utf8')).trim().split('\r\n').length,36);
-  await page.locator('#theme').click();await page.screenshot({path:'.100x/browser-check/phone-daylight.png',fullPage:true});
-  await page.setViewportSize({width:1440,height:1000});await page.locator('#theme').click();await page.screenshot({path:'.100x/browser-check/desktop-complete.png',fullPage:true});
   await page.locator('#nx').fill('3');await page.locator('#ny').fill('3');await page.locator('#start').click();
   await page.waitForFunction(()=>{const v=document.getElementById('progress').value;return v>0&&v<1;});
   await page.locator('#headerStop').click();await page.waitForFunction(()=>document.getElementById('phase').textContent.includes('Stopped'));

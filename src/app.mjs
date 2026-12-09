@@ -17,7 +17,7 @@ function showLocal(value) {
   mesh = readMesh(value); localView = true; selected = null;
   render();
 }
-$('theme').onclick = () => { document.body.classList.toggle('light'); $('theme').textContent = document.body.classList.contains('light') ? 'Night mode' : 'Daylight'; draw(); };
+$('theme').onclick = () => { document.body.classList.toggle('light'); $('theme').textContent = document.body.classList.contains('light') ? 'Dark mode' : 'Light mode'; draw(); };
 $('connect').onclick = () => action(async () => { await api('connect', { source: 'hardware', address: $('address').value.trim() }); localView = false; mesh = null; selected = null; $('safe').checked = false; });
 $('demo').onclick = () => action(async () => { await api('connect', { source: 'demo' }); localView = false; mesh = null; selected = null; $('safe').checked = false; });
 $('disconnect').onclick = () => action(() => api('disconnect'));
@@ -96,10 +96,9 @@ function renderReadout() {
   const p = mesh?.points.find(p => p.ix === selected?.ix && p.iy === selected?.iy);
   $('pointReadout').textContent = p ? `Point ${p.ix+1}.${p.iy+1} · X ${p.x.toFixed(2)} / Y ${p.y.toFixed(2)} · Z ${p.z.toFixed(3)} · Δ ${p.deltaZ?.toFixed(3)??'—'} mm` : 'Select a measured point to inspect its height.';
 }
-function heat(t) {
-  const stops = [[75,120,170],[156,185,155],[235,177,98]];
-  const i = t <= .5 ? 0 : 1, f = Math.max(0,Math.min(1,t * 2-i));
-  return stops[i].map((a,k) => Math.round(a+(stops[i+1][k]-a)*f));
+function heat(t, low, high) {
+  const f = Math.max(0, Math.min(1, t));
+  return low.map((v, k) => Math.round(v + (high[k] - v) * f));
 }
 let geometry;
 function draw() {
@@ -108,6 +107,8 @@ function draw() {
   const dpr = Math.min(devicePixelRatio || 1, 3); canvas.width = Math.round(rect.width*dpr); canvas.height = Math.round(rect.height*dpr);
   const c = canvas.getContext('2d'); c.scale(dpr,dpr);
   const css = getComputedStyle(document.body), ink = css.getPropertyValue('--ink'), muted = css.getPropertyValue('--muted'), line = css.getPropertyValue('--line'), accent = css.getPropertyValue('--accent');
+  const rgbToken = name => css.getPropertyValue(name).trim().match(/[a-f0-9]{2}/gi).map(v => parseInt(v, 16));
+  const heatLow = rgbToken('--heat-low'), heatHigh = rgbToken('--heat-high');
   const margin = rect.width < 400 ? 32 : 42, w = Math.min(rect.width-margin*2, (rect.height-55)*594/420), h = w*420/594, ox=(rect.width-w)/2, oy=12;
   geometry = { ox, oy, w, h };
   const X = x => ox+x/594*w, Y = y => oy+h-y/420*h;
@@ -124,7 +125,7 @@ function draw() {
       const ix=Math.min(s.nx-2,Math.floor(gx)), iy=Math.min(s.ny-2,Math.floor(gy)), corners=[[ix,iy],[ix+1,iy],[ix,iy+1],[ix+1,iy+1]].map(([a,b])=>values.get(`${a},${b}`));
       if(corners.some(p=>!p||p.deltaZ===null)) continue;
       const u=gx-ix,v=gy-iy,z=(1-v)*((1-u)*corners[0].deltaZ+u*corners[1].deltaZ)+v*((1-u)*corners[2].deltaZ+u*corners[3].deltaZ);
-      const rgb=heat(hi-lo<.000001?.5:(z-lo)/(hi-lo)), at=(py*image.width+px)*4;
+      const rgb=heat(hi-lo<.000001?.5:(z-lo)/(hi-lo),heatLow,heatHigh), at=(py*image.width+px)*4;
       image.data.set([...rgb,235],at);
     }
     const temp=document.createElement('canvas');temp.width=image.width;temp.height=image.height;temp.getContext('2d').putImageData(image,0,0);c.drawImage(temp,ox,oy,w,h);
@@ -141,9 +142,9 @@ function draw() {
   const targets=grid(s);
   for(const t of targets){
     const p=values.get(`${t.ix},${t.iy}`), x=X(t.x), y=Y(t.y), isSelected=selected?.ix===t.ix&&selected?.iy===t.iy;
-    c.beginPath();c.arc(x,y,s.nx>16?2:3.6,0,Math.PI*2);c.fillStyle=p?'#15251d':css.getPropertyValue('--field');c.fill();c.strokeStyle=p?'#f4f7e8':muted;c.lineWidth=1;c.stroke();
+    c.beginPath();c.arc(x,y,s.nx>16?2:3.6,0,Math.PI*2);c.fillStyle=p?'#0d1117':css.getPropertyValue('--field');c.fill();c.strokeStyle=p?'#ffffff':muted;c.lineWidth=1;c.stroke();
     if(isSelected){c.beginPath();c.arc(x,y,8,0,Math.PI*2);c.strokeStyle=ink;c.stroke();}
-    if($('showValues').checked&&p&&s.nx<=10&&s.ny<=10&&w>380){c.fillStyle='#14251c';c.font='10px Consolas,monospace';c.textAlign='center';c.fillText(p.deltaZ?.toFixed(2)??'—',x, y+(t.iy===s.ny-1?16:-10));}
+    if($('showValues').checked&&p&&s.nx<=10&&s.ny<=10&&w>380){c.fillStyle=ink;c.font='10px Consolas,monospace';c.textAlign='center';c.fillText(p.deltaZ?.toFixed(2)??'—',x, y+(t.iy===s.ny-1?16:-10));}
   }
   if(!pts.length){
     const boxW=Math.min(w-28,290);c.fillStyle=css.getPropertyValue('--panel');c.fillRect(ox+w/2-boxW/2,oy+h/2-36,boxW,72);
