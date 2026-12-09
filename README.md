@@ -18,6 +18,22 @@ Open **http://127.0.0.1:4173** in Edge or Chrome. Keep the terminal and browser 
 
 Tests: `npm test` (or `node --test tests/*.test.mjs`).
 
+## Probe design files
+
+The original Fusion 360 design and printable STL files are in [hardware/probe](hardware/probe/README.md):
+
+- [Probe.f3d](hardware/probe/Probe.f3d) — Fusion 360 design.
+- [Probe_pen.stl](hardware/probe/Probe_pen.stl)
+- [Probe-lower.stl](hardware/probe/Probe-lower.stl)
+- [Probe-Mount.stl](hardware/probe/Probe-Mount.stl)
+
+## Current TerraPen setup
+
+- Verified Jackpot3 endpoint: `ws://192.168.0.152/` (port 80).
+- Probing search depth defaults to **10 mm downward from the starting clearance**, stopping on switch contact. It remains editable; check that the requested travel is mechanically available.
+- The installed probe polarity was changed to `gpio.25:low:pu`. Restart the Jackpot3 after changing pin configuration and repeat the released → pressed → released checks. Match polarity to the actual switch wiring; the generic NC wiring example below uses active-high.
+- Homing sends one `$H`, so `after_homing: G91&G0 X-1.5 Y8&G90&G10 L20 P1 X0 Y0` runs after the configured homing cycle rather than between separate axis commands.
+
 ## First use
 
 1. Put Windows and Jackpot3 on the same Wi-Fi network. Close other plotter senders and the FluidNC WebUI so they cannot send competing commands.
@@ -30,7 +46,7 @@ Tests: `npm test` (or `node --test tests/*.test.mjs`).
 8. Select **Measure bed** and stay beside the plotter. The app moves in a serpentine path, checks actual XY arrival, unchanged Z clearance and released switch, then lowers Z using `G91 G38.2`. It records successful machine-coordinate `[PRB:…:1]` reports and retracts to the starting machine Z before every lateral move. Travel deadlines account for distance and selected feed; missing status has its own short deadline. The screen shows confirmed measurements as they arrive.
 9. Download JSON for an importer or CSV for inspection. **lineApart Studio and TerraForge importers are not included**; their contract and compensation rules are in [SPEC.md](SPEC.md).
 
-The connection changes motion modes to millimetres, absolute distance and units-per-minute feed (`G21 G90 G94`), then uses incremental distance only during each probe. It finishes in G90. It does not restore the previous modal state. Homing changes machine position. Work offsets remain unchanged; XY and retract moves use G53 machine coordinates.
+Measurement preparation changes motion modes to millimetres, absolute distance and units-per-minute feed (`G21 G90 G94`), then uses incremental distance only during each probe. It finishes in G90. It does not restore the previous modal state. Homing changes machine position, and the configured firmware macro may change work offsets. XY and retract moves use G53 machine coordinates.
 
 ## Probe wiring: GPIO25
 
